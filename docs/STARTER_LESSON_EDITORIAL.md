@@ -179,6 +179,33 @@ also confirmed that the 47 earlier materials still return their texts.
 Together these cover all 110 level-1 components and all 481 kanji at
 levels 2–13, without duplicates or gaps against the course registry.
 
-The next kanji block starts at level 14. This is lesson text and reference
-coverage, not a change in course size, grading, or unlocked levels. New
-examples are project-authored and reviewed against the pinned sources.
+## Levels 14 through 27
+
+Each release below covers all 40 kanji in that level, including both
+meaning and reading notes. Course placement, accepted answers and
+progress are unchanged. The examples are project-authored and were
+checked against the pinned KANJIDIC2 and JMdict snapshots.
+
+| Level | Publication                                                                    | Reference pairs |
+| ----- | ------------------------------------------------------------------------------ | --------------: |
+| 14    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47797264335) |               3 |
+| 15    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47797971647) |              14 |
+| 16    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47798881803) |              10 |
+| 17    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47800007780) |              14 |
+| 18    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47801174730) |              15 |
+| 19    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47802524335) |              19 |
+| 20    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47803394557) |              14 |
+| 21    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47804402343) |              16 |
+| 22    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47805292885) |               9 |
+| 23    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47806188517) |               7 |
+| 24    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47807136819) |               4 |
+| 25    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47808294074) |               4 |
+| 26    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47809223084) |               8 |
+| 27    | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47810349502) |               3 |
+
+The public kanji API returned exact matches for all 2,240 language-specific
+note rows and 280 reference rows. The new notes distinguish, for example,
+the readings of 脚本 and 脚立, the two documented variants of 細胞, the
+readings of 壇 in 土壇場 and 祭壇, and the floor and bed senses of 床.
+Cumulative editorial coverage reached all 110 level-1 components and all
+1,041 kanji at levels 2–27.
