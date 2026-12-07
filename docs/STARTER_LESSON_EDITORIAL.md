@@ -253,3 +253,45 @@ public API confirmed 1,106 kanji, 4,424 hint rows and 354 reference rows.
 Cumulative editorial coverage reached all 110 level-1 components and
 1,587 of the course's 2,300 kanji (levels 2–40). The remaining kanji are
 at levels 41–58; levels 59 and 60 introduce no new kanji.
+
+## Levels 41 through 45
+
+| Level | Kanji | Publication                                                                    | Reference pairs |
+| ----- | ----: | ------------------------------------------------------------------------------ | --------------: |
+| 41    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47901609401) |               0 |
+| 42    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47903817339) |               3 |
+| 43    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47904960981) |               0 |
+| 44    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47905743745) |               2 |
+| 45    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47906508486) |               2 |
+
+The public item API confirmed 200 kanji, 800 language-specific hint rows and
+14 reference rows. The notes distinguish `駄` in 無駄（むだ）and 下駄（げた）,
+show the omitted kana in 漬物（つけもの）, and separate the readings and
+senses of 縁（ふち・えん）. No answers, progress, or scheduling changed.
+Cumulative coverage reached 1,787 kanji at levels 2–45.
+
+## Levels 46 through 49
+
+| Level | Kanji | Publication                                                                    | Reference pairs |
+| ----- | ----: | ------------------------------------------------------------------------------ | --------------: |
+| 46    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47908052597) |               2 |
+| 47    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47909617483) |               2 |
+| 48    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47911317838) |               2 |
+| 49    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47912731392) |               1 |
+
+The public item API confirmed 160 kanji, 640 language-specific hint rows and
+14 reference rows. Across levels 41–49, it confirmed 360 kanji, 1,440 hint
+rows and 28 reference rows. Cumulative editorial coverage reached 1,947
+of the course's 2,300 kanji (levels 2–49); 353 kanji remain at levels 50–58.
+
+### Separate grading follow-up
+
+Editorial reviewers reproduced false positives in the current typo
+validator, including `доставлять` on 届 (the card's intransitive target),
+`согревать` on 熟, `становиться непрозрачным` on 澄, and `stimulate`
+on 擬. Further examples include `прокачиваться` and `sleep out` on 漏,
+and `не оценивать` and `look down at` on 侮. Separately, the current
+answers for 尿 include "urination", a meaning associated with 排尿 rather
+than urine itself. These findings are not deployed changes. Test any future
+card-specific blocks against both the unintended forms and the intended
+exact and typo-tolerant answers before modifying the live grading data.
