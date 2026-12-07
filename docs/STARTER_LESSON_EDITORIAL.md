@@ -209,3 +209,47 @@ the readings of 脚本 and 脚立, the two documented variants of 細胞, the
 readings of 壇 in 土壇場 and 祭壇, and the floor and bed senses of 床.
 Cumulative editorial coverage reached all 110 level-1 components and all
 1,041 kanji at levels 2–27.
+
+## Levels 28 through 36
+
+The releases cover every kanji in these levels and preserve the course
+order, accepted answers and learner progress. Reference meanings are
+contextual notes, not additional answers. The public item API matched
+all 1,544 language-specific hint rows and 70 reference rows.
+
+| Level | Kanji | Publication                                                                    | Reference pairs |
+| ----- | ----: | ------------------------------------------------------------------------------ | --------------: |
+| 28    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47811595176) |               2 |
+| 29    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47812707710) |               7 |
+| 30    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47813684488) |               5 |
+| 31    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47814747169) |               5 |
+| 32    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47815566354) |               6 |
+| 33    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47816749826) |               2 |
+| 34    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47817899912) |               3 |
+| 35    |    53 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47819227045) |               3 |
+| 36    |    53 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47854606597) |               2 |
+
+For example, the notes distinguish 雨や雪が降る（ふる）from compounds
+such as 降雨（こうう）, and contrast 頭部（とうぶ）with 頭上（ずじょう）.
+Cumulative editorial coverage reached all 110 level-1 components and
+1,427 kanji at levels 2–36.
+
+## Levels 37 through 40
+
+The public item API confirmed both language versions of each new note
+for every verified release listed below. No course items or accepted
+answers were replaced.
+
+| Level | Kanji | Publication                                                                    | Reference pairs |
+| ----- | ----: | ------------------------------------------------------------------------------ | --------------: |
+| 37    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47856049384) |               0 |
+| 38    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47857298674) |               0 |
+| 39    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47858728739) |               1 |
+| 40    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/47859856913) |               1 |
+
+These four releases cover 160 kanji, with 640 matching language-specific
+hint rows and four matching reference rows. Across levels 14–40, the
+public API confirmed 1,106 kanji, 4,424 hint rows and 354 reference rows.
+Cumulative editorial coverage reached all 110 level-1 components and
+1,587 of the course's 2,300 kanji (levels 2–40). The remaining kanji are
+at levels 41–58; levels 59 and 60 introduce no new kanji.
