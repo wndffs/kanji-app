@@ -22,6 +22,7 @@ import { FOUNDATION_LEVEL_SIX_EDITORIAL } from "../src/foundation-level-six-edit
 import { FOUNDATION_LEVEL_SEVEN_EDITORIAL } from "../src/foundation-level-seven-editorial";
 import { FOUNDATION_LEVEL_EIGHT_EDITORIAL } from "../src/foundation-level-eight-editorial";
 import { FOUNDATION_LEVEL_NINE_EDITORIAL } from "../src/foundation-level-nine-editorial";
+import { FOUNDATION_LEVEL_FORTY_EDITORIAL } from "../src/foundation-level-forty-editorial";
 import { FOUNDATION_LEVEL_THIRTY_NINE_EDITORIAL } from "../src/foundation-level-thirty-nine-editorial";
 import { FOUNDATION_LEVEL_THIRTY_EIGHT_EDITORIAL } from "../src/foundation-level-thirty-eight-editorial";
 import { FOUNDATION_LEVEL_THIRTY_SEVEN_EDITORIAL } from "../src/foundation-level-thirty-seven-editorial";
@@ -518,6 +519,14 @@ it.each([
     level: 39,
     skipped: Array.from({ length: 53 }, (_, index) => 51 + index),
   },
+  {
+    batch: "foundation-level-forty",
+    release: FOUNDATION_LEVEL_FORTY_EDITORIAL,
+    start: 36,
+    length: 61,
+    level: 40,
+    skipped: Array.from({ length: 21 }, (_, index) => 70 + index),
+  },
 ])(
   "covers the remaining level-$level kanji",
   ({ batch, release, length, start, level, skipped }) => {
@@ -582,6 +591,7 @@ const reviewedMainReleases = [
   FOUNDATION_LEVEL_THIRTY_SEVEN_EDITORIAL,
   FOUNDATION_LEVEL_THIRTY_EIGHT_EDITORIAL,
   FOUNDATION_LEVEL_THIRTY_NINE_EDITORIAL,
+  FOUNDATION_LEVEL_FORTY_EDITORIAL,
 ] as const;
 
 it("covers the existing kanji from the start of the main course without duplicate notes", () => {
@@ -601,7 +611,7 @@ it("covers the existing kanji from the start of the main course without duplicat
   ];
   const expected = buildMainCourseContentBatches()
     .flatMap(({ kanji }) => kanji)
-    .filter(({ levelNumber }) => levelNumber <= 39)
+    .filter(({ levelNumber }) => levelNumber <= 40)
     .map(({ character }) => character);
   expect(covered.sort()).toEqual(expected.sort());
 });
