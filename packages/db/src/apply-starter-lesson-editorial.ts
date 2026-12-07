@@ -14,6 +14,7 @@ import { FOUNDATION_LEVEL_NINE_EDITORIAL } from "./foundation-level-nine-editori
 import { FOUNDATION_LEVEL_SEVEN_EDITORIAL } from "./foundation-level-seven-editorial";
 import { FOUNDATION_LEVEL_SIX_EDITORIAL } from "./foundation-level-six-editorial";
 import { FOUNDATION_LEVEL_TEN_EDITORIAL } from "./foundation-level-ten-editorial";
+import { FOUNDATION_LEVEL_TWENTY_EDITORIAL } from "./foundation-level-twenty-editorial";
 import { FOUNDATION_LEVEL_NINETEEN_EDITORIAL } from "./foundation-level-nineteen-editorial";
 import { FOUNDATION_LEVEL_EIGHTEEN_EDITORIAL } from "./foundation-level-eighteen-editorial";
 import { FOUNDATION_LEVEL_SEVENTEEN_EDITORIAL } from "./foundation-level-seventeen-editorial";
@@ -85,6 +86,7 @@ const batchVersions = {
   "foundation-level-seventeen": FOUNDATION_LEVEL_SEVENTEEN_EDITORIAL.version,
   "foundation-level-eighteen": FOUNDATION_LEVEL_EIGHTEEN_EDITORIAL.version,
   "foundation-level-nineteen": FOUNDATION_LEVEL_NINETEEN_EDITORIAL.version,
+  "foundation-level-twenty": FOUNDATION_LEVEL_TWENTY_EDITORIAL.version,
 } as const;
 
 export type EditorialBatch = keyof typeof batchVersions;
@@ -415,6 +417,15 @@ export function applyFoundationLevelNineteenEditorial(
     mode,
     FOUNDATION_LEVEL_NINETEEN_EDITORIAL,
     "packages/db/src/foundation-level-nineteen-editorial.ts",
+  );
+}
+
+export function applyFoundationLevelTwentyEditorial(prisma: PrismaClient, mode: "plan" | "apply") {
+  return applyRegisteredMainEditorial(
+    prisma,
+    mode,
+    FOUNDATION_LEVEL_TWENTY_EDITORIAL,
+    "packages/db/src/foundation-level-twenty-editorial.ts",
   );
 }
 
