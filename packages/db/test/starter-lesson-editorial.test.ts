@@ -22,6 +22,7 @@ import { FOUNDATION_LEVEL_SIX_EDITORIAL } from "../src/foundation-level-six-edit
 import { FOUNDATION_LEVEL_SEVEN_EDITORIAL } from "../src/foundation-level-seven-editorial";
 import { FOUNDATION_LEVEL_EIGHT_EDITORIAL } from "../src/foundation-level-eight-editorial";
 import { FOUNDATION_LEVEL_NINE_EDITORIAL } from "../src/foundation-level-nine-editorial";
+import { FOUNDATION_LEVEL_THIRTY_THREE_EDITORIAL } from "../src/foundation-level-thirty-three-editorial";
 import { FOUNDATION_LEVEL_THIRTY_TWO_EDITORIAL } from "../src/foundation-level-thirty-two-editorial";
 import { FOUNDATION_LEVEL_THIRTY_ONE_EDITORIAL } from "../src/foundation-level-thirty-one-editorial";
 import { FOUNDATION_LEVEL_THIRTY_EDITORIAL } from "../src/foundation-level-thirty-editorial";
@@ -451,6 +452,18 @@ it.each([
     level: 32,
     skipped: [],
   },
+  {
+    batch: "foundation-level-thirty-three",
+    release: FOUNDATION_LEVEL_THIRTY_THREE_EDITORIAL,
+    start: 160,
+    length: 153,
+    level: 33,
+    skipped: [
+      ...Array.from({ length: 33 }, (_, index) => 163 + index),
+      ...Array.from({ length: 41 }, (_, index) => 202 + index),
+      ...Array.from({ length: 39 }, (_, index) => 253 + index),
+    ],
+  },
 ])(
   "covers the remaining level-$level kanji",
   ({ batch, release, length, start, level, skipped }) => {
@@ -508,6 +521,7 @@ const reviewedMainReleases = [
   FOUNDATION_LEVEL_THIRTY_EDITORIAL,
   FOUNDATION_LEVEL_THIRTY_ONE_EDITORIAL,
   FOUNDATION_LEVEL_THIRTY_TWO_EDITORIAL,
+  FOUNDATION_LEVEL_THIRTY_THREE_EDITORIAL,
 ] as const;
 
 it("covers the existing kanji from the start of the main course without duplicate notes", () => {
@@ -527,7 +541,7 @@ it("covers the existing kanji from the start of the main course without duplicat
   ];
   const expected = buildMainCourseContentBatches()
     .flatMap(({ kanji }) => kanji)
-    .filter(({ levelNumber }) => levelNumber <= 32)
+    .filter(({ levelNumber }) => levelNumber <= 33)
     .map(({ character }) => character);
   expect(covered.sort()).toEqual(expected.sort());
 });
