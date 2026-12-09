@@ -387,3 +387,55 @@ not become fuzzy candidates. Curated phrases with punctuation are now
 graded as whole labels; a fragment of a stored translation does not become
 a synonym merely because it was separated by a comma. The learner can
 still enter multiple alternatives, and existing blocks take priority.
+
+## Vocabulary Levels 21 Through 26
+
+| Selection    | Words | RU/EN hint rows | Publication                                                                    |
+| ------------ | ----: | --------------: | ------------------------------------------------------------------------------ |
+| Level 21     |   160 |             640 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48366059391) |
+| Levels 22–23 |   184 |             736 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48370323135) |
+| Level 24     |   169 |             676 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48374503422) |
+| Level 25     |   112 |             448 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48376700059) |
+| Level 26     |    49 |             196 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48377237581) |
+
+Through level 26, the public item API confirmed **1,486 vocabulary items
+and 5,944 language-specific meaning and reading hint rows**. The notes
+distinguish 切る from 切れる and general housing 住宅 from a large residence
+邸宅. They also scope the taught reading of 解ける to the example. Neither
+course memberships nor learner progress changed.
+
+The public API also confirmed 65 exact-only aliases from
+[levels 15–20](https://github.com/wndffs/kanji-app/actions/runs/48366744792),
+17 from [levels 22–23](https://github.com/wndffs/kanji-app/actions/runs/48371513227),
+17 from [level 24](https://github.com/wndffs/kanji-app/actions/runs/48373680919),
+and 24 from [level 25](https://github.com/wndffs/kanji-app/actions/runs/48375696960).
+[Eight same-entry reading variants](https://github.com/wndffs/kanji-app/actions/runs/48373296380)
+preserve the primary kana and card identities. Protected database checks
+confirmed 23, 11, four and three targeted wrong-answer blocks, respectively, in
+[levels 9–20](https://github.com/wndffs/kanji-app/actions/runs/48367336018),
+[levels 22–23](https://github.com/wndffs/kanji-app/actions/runs/48371042985),
+[level 24](https://github.com/wndffs/kanji-app/actions/runs/48372672027)
+and [level 25](https://github.com/wndffs/kanji-app/actions/runs/48375104632).
+These blocks do not change global typo tolerance.
+
+[Six revised examples](https://github.com/wndffs/kanji-app/actions/runs/48367992773)
+and [17 further revisions](https://github.com/wndffs/kanji-app/actions/runs/48376069837)
+also matched exactly via the public item API. They correct wording,
+translation or context while preserving the original sourced sentence and
+the position of its publication link. The level 26 release also revised and
+verified one example, for a total of 24 revised examples in these releases.
+
+## Next Vocabulary Block
+
+Level 27 has 319 registered expression–reading pairs. All 319 matched the
+pinned JMdict snapshot in local preflight. The registry includes four
+alternate reading rows and 14 spellings tagged search-only by that snapshot.
+Review the ordinary written forms independently before teaching a spelling
+preference; the tag alone is not a reason to migrate a card or claim it is
+incorrect. Preserve every established slot, item ID and primary reading.
+Review the level in four ordered groups (80, 80, 80 and 79 words) to keep
+the independent passes bounded. This is a preparation audit, not a release.
+Continue to review meaning scope and reading variants separately from adding
+explanations. In particular, a same-spelling reading with its own dictionary
+entry requires separate licensed source evidence, even when the senses
+overlap (for example ほどける and とける for 解ける).

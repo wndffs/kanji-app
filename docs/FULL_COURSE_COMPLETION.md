@@ -13,7 +13,7 @@ below describe their point in time, not the current course status.
 Editorial milestone (2026-12-09): all 2,300 kanji now have published,
 reviewed RU/EN meaning and reading notes. The public item API confirmed the
 last 353 kanji individually. See [the editorial release log](STARTER_LESSON_EDITORIAL.md).
-The same editorial layer covers 812 vocabulary items through level 20.
+The same editorial layer covers 1,486 vocabulary items through level 26.
 This closes kanji note coverage, not the full product delivery. Vocabulary
 lesson depth on later levels, targeted answer quality, recordings, and the complete
 learner-journey acceptance criteria remain separate.
