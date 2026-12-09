@@ -11,6 +11,8 @@ import {
   BookOpen,
   Flame,
   CircleHelp,
+  Clock3,
+  LoaderCircle,
   type LucideIcon,
 } from "lucide-react";
 import { dashboardNextAction } from "../../lib/dashboard-next-action";
@@ -54,6 +56,9 @@ import {
   resolveNewLearnerGuideState,
 } from "../../lib/new-learner-guide";
 
+const DASHBOARD_SLOW_RESPONSE_MS = 7_000;
+const DASHBOARD_REQUEST_TIMEOUT_MS = 85_000;
+
 type DashboardState =
   | { readonly status: "checking" }
   | { readonly status: "unauthenticated" }
@@ -77,7 +82,7 @@ type CoursesState =
 
 export function DashboardClient() {
   const session = useStoredSession();
-  if (session === undefined) return <DashboardLoading />;
+  if (session === undefined) return <DashboardPending status="checking" />;
   if (session === null)
     return (
       <section className="page-stack">
@@ -165,7 +170,12 @@ function OwnedDashboardClient({
     }
 
     let cancelled = false;
+    let timedOut = false;
     const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, DASHBOARD_REQUEST_TIMEOUT_MS);
     const generation = dashboardSnapshotGeneration();
     const requestIdentity = { accountId, settingsKey, token: ownerToken };
     setRefreshing(true);
@@ -200,18 +210,24 @@ function OwnedDashboardClient({
           return;
         }
 
-        const message = error instanceof Error ? error.message : "Не удалось загрузить панель.";
+        const message = timedOut
+          ? "Панель не ответила вовремя."
+          : error instanceof Error
+            ? error.message
+            : "Не удалось загрузить панель.";
         setRefreshError(message);
         setState((current) =>
           current.status === "ready" ? current : { status: "error", message },
         );
       })
       .finally(() => {
+        window.clearTimeout(timeout);
         if (!cancelled && ownsSession(ownerToken)) setRefreshing(false);
       });
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timeout);
       controller.abort();
     };
   }, [ownerToken, accountId, settingsKey, refreshRevision]);
@@ -250,10 +266,12 @@ function OwnedDashboardClient({
     };
   }, [ownerToken, coursesRequested, coursesRevision]);
 
-  if (state.status === "checking" || state.status === "loading") {
+  if (state.status === "checking" || state.status === "loading" || state.status === "error") {
     return (
-      <DashboardLoading
+      <DashboardPending
         key={refreshRevision}
+        status={state.status === "error" ? "error" : "loading"}
+        errorMessage={state.status === "error" ? state.message : undefined}
         onRetry={() => setRefreshRevision((value) => value + 1)}
       />
     );
@@ -271,27 +289,6 @@ function OwnedDashboardClient({
           <Link className="primary-action" href="/login">
             Войти
           </Link>
-        </div>
-      </section>
-    );
-  }
-
-  if (state.status === "error") {
-    return (
-      <section className="page-stack">
-        <div className="page-heading">
-          <h1>Панель</h1>
-          <p>API недоступен.</p>
-        </div>
-        <div className="notice-panel error-panel">
-          <p>{state.message}</p>
-          <button
-            className="secondary-action"
-            onClick={() => setRefreshRevision((value) => value + 1)}
-            type="button"
-          >
-            <RotateCw size={16} aria-hidden="true" /> Повторить загрузку
-          </button>
         </div>
       </section>
     );
@@ -417,28 +414,50 @@ function OwnedDashboardClient({
   );
 }
 
-function DashboardLoading({ onRetry }: { readonly onRetry?: () => void }) {
+function DashboardPending({
+  status,
+  errorMessage,
+  onRetry,
+}: {
+  readonly status: "checking" | "loading" | "error";
+  readonly errorMessage?: string;
+  readonly onRetry?: () => void;
+}) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
-    const timer = window.setTimeout(() => setSlow(true), 7_000);
+    if (status !== "loading") return;
+    const timer = window.setTimeout(() => setSlow(true), DASHBOARD_SLOW_RESPONSE_MS);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [status]);
+  const canNavigate = status !== "checking";
+  const needsRetry = status === "error" || slow;
   return (
-    <section className="page-stack dashboard-page dashboard-loading" aria-busy="true">
-      <div className="page-heading">
+    <section className="page-stack dashboard-page" data-dashboard-freshness="pending">
+      <div className="page-heading dashboard-heading">
         <h1>Панель</h1>
-        <p role="status">
-          {slow ? "Сервер отвечает дольше обычного. Данные ещё не получены." : "Загружаю данные."}
-        </p>
       </div>
-      <div className="metric-grid" aria-hidden="true">
-        <div className="metric-card skeleton" />
-        <div className="metric-card skeleton" />
-      </div>
-      {slow && onRetry !== undefined ? (
-        <button className="secondary-action" onClick={onRetry} type="button">
-          <RotateCw size={16} aria-hidden="true" /> Повторить загрузку
-        </button>
+      <DashboardQueues counts={null} canNavigate={canNavigate} />
+      {canNavigate ? (
+        <div
+          className="dashboard-connection"
+          data-state={status === "error" ? "error" : slow ? "slow" : "loading"}
+        >
+          <p role={status === "error" ? "alert" : "status"}>
+            {needsRetry ? (
+              <Clock3 size={16} aria-hidden="true" />
+            ) : (
+              <LoaderCircle size={16} aria-hidden="true" className="connection-pending" />
+            )}
+            <span>
+              {errorMessage ?? (slow ? "Сервер отвечает дольше обычного." : "Загружаю расписание.")}
+            </span>
+          </p>
+          {needsRetry && onRetry !== undefined ? (
+            <button className="secondary-action" onClick={onRetry} type="button">
+              <RotateCw size={16} aria-hidden="true" /> Повторить загрузку
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </section>
   );
@@ -555,7 +574,7 @@ function DashboardView({
         widget.id === "review-forecast" ? (
           content
         ) : (
-          <SectionDisclosure title={formatDashboardWidgetTitle(widget.id)}>
+          <SectionDisclosure title={formatDashboardWidgetTitle(widget.id)} mountOnOpen>
             {content}
           </SectionDisclosure>
         )}
@@ -572,13 +591,13 @@ function DashboardView({
       <div className="page-heading dashboard-heading">
         <div>
           <h1>Панель</h1>
-          <p>{nextAction.title}</p>
+          {showHeadingAction ? <p>{nextAction.title}</p> : null}
           <span className="dashboard-freshness" role="status">
             {refreshing
               ? "Обновляю данные..."
               : refreshError !== null
                 ? "Не удалось обновить"
-                : "Данные обновлены"}
+                : "Обновлено"}
             {confirmedAt === null ? null : (
               <>
                 {" "}
@@ -659,7 +678,11 @@ function DashboardView({
         >
           {(isDaily ? primaryWidgets : visibleWidgets).map(renderWidget)}
           {!isDaily || secondaryWidgets.length === 0 ? null : (
-            <SectionDisclosure title="Статистика и история" className="dashboard-secondary-area">
+            <SectionDisclosure
+              title="Статистика и история"
+              className="dashboard-secondary-area"
+              mountOnOpen
+            >
               <div className="dashboard-secondary-grid">{secondaryWidgets.map(renderWidget)}</div>
             </SectionDisclosure>
           )}
@@ -1134,30 +1157,7 @@ function DashboardSummary({
 }) {
   return (
     <section aria-label="Счётчики" className="dashboard-study-summary">
-      <div className="metric-grid">
-        <MetricCard
-          label="К повторению"
-          value={counts.dueReviews}
-          icon={RotateCw}
-          href={!vacationActive && counts.dueReviews > 0 ? "/reviews" : undefined}
-          tone="review"
-          action={
-            vacationActive
-              ? "На паузе"
-              : counts.dueReviews > 0
-                ? "Начать повторение"
-                : "Сейчас нет карточек"
-          }
-        />
-        <MetricCard
-          label="Доступно уроков"
-          value={counts.availableLessons}
-          icon={BookOpen}
-          href={counts.availableLessons > 0 ? "/lessons" : undefined}
-          tone="lesson"
-          action={counts.availableLessons > 0 ? "Начать урок" : "Нет новых материалов"}
-        />
-      </div>
+      <DashboardQueues counts={counts} vacationActive={vacationActive} canNavigate />
       <dl className="dashboard-secondary-counts">
         <div>
           <dt>
@@ -1175,6 +1175,65 @@ function DashboardSummary({
         </div>
       </dl>
     </section>
+  );
+}
+
+function DashboardQueues({
+  counts,
+  vacationActive = false,
+  canNavigate,
+}: {
+  readonly counts: DashboardDto["counts"] | null;
+  readonly vacationActive?: boolean;
+  readonly canNavigate: boolean;
+}) {
+  const reviews = counts?.dueReviews ?? null;
+  const lessons = counts?.availableLessons ?? null;
+  const hasReviews = !vacationActive && reviews !== null && reviews > 0;
+  const hasLessons = lessons !== null && lessons > 0;
+  return (
+    <div className="metric-grid">
+      <MetricCard
+        label="К повторению"
+        value={reviews}
+        icon={RotateCw}
+        href={
+          canNavigate && !vacationActive && (reviews === null || reviews > 0)
+            ? "/reviews"
+            : undefined
+        }
+        tone="review"
+        priority={hasReviews}
+        action={
+          !canNavigate
+            ? ""
+            : reviews === null
+              ? "Открыть повторения"
+              : vacationActive
+                ? "На паузе"
+                : reviews > 0
+                  ? "Начать повторение"
+                  : "Сейчас нет карточек"
+        }
+      />
+      <MetricCard
+        label="Доступно уроков"
+        value={lessons}
+        icon={BookOpen}
+        href={canNavigate && (lessons === null || lessons > 0) ? "/lessons" : undefined}
+        tone="lesson"
+        priority={!hasReviews && hasLessons}
+        action={
+          !canNavigate
+            ? ""
+            : lessons === null
+              ? "Открыть уроки"
+              : lessons > 0
+                ? "Начать урок"
+                : "Нет новых материалов"
+        }
+      />
+    </div>
   );
 }
 
@@ -2220,19 +2279,23 @@ function MetricCard({
   href,
   tone,
   action,
+  priority,
 }: {
   readonly label: string;
-  readonly value: number;
+  readonly value: number | null;
   readonly icon: LucideIcon;
   readonly href?: string;
   readonly tone: string;
   readonly action: string;
+  readonly priority: boolean;
 }) {
   const content = (
     <>
       <Icon size={20} aria-hidden="true" />
       <span>{label}</span>
-      <strong>{value}</strong>
+      <strong className="metric-card-value">
+        {value ?? <span className="metric-count-placeholder" aria-hidden="true" />}
+      </strong>
       <span className="metric-card-action">
         {action}
         {href === undefined ? null : <ArrowRight size={16} aria-hidden="true" />}
@@ -2243,8 +2306,9 @@ function MetricCard({
     <Link
       className="metric-card metric-card-link"
       data-tone={tone}
+      data-priority={priority || undefined}
       href={href}
-      aria-label={`${label}: ${value}`}
+      aria-label={value === null ? action : `${label}: ${value}`}
     >
       {content}
     </Link>

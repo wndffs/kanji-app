@@ -259,11 +259,37 @@ textarea::placeholder {
   font-weight: 400;
   color: var(--muted);
 }
-.dashboard-loading > .secondary-action {
-  justify-self: start;
-}
 .dashboard-heading > div:first-child {
   display: grid;
+  gap: 8px;
+}
+.dashboard-connection {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 10px;
+  border-top: 1px solid var(--surface-border);
+  color: var(--muted);
+}
+.dashboard-connection p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.dashboard-connection p svg {
+  flex: none;
+}
+.dashboard-connection[data-state="error"] p {
+  color: var(--danger);
+}
+.dashboard-connection .secondary-action {
   gap: 8px;
 }
 .dashboard-page .metric-grid {
@@ -273,7 +299,7 @@ textarea::placeholder {
 }
 .dashboard-page .metric-card {
   min-width: 0;
-  min-height: 150px;
+  min-height: 138px;
   background: var(--surface);
   border: 1px solid var(--surface-border);
   border-radius: 8px;
@@ -292,14 +318,21 @@ textarea::placeholder {
   color: var(--subject-kanji);
 }
 .dashboard-page .metric-card-link[data-tone="review"] {
-  background: light-dark(#eaf4ee, #253b33);
-  border-color: light-dark(#cfe4d7, #3f5d50);
   --metric-action: var(--primary-strong);
+  --metric-highlight: light-dark(#eaf4ee, #253b33);
 }
 .dashboard-page .metric-card-link[data-tone="lesson"] {
-  background: var(--subject-kanji-soft);
-  border-color: color-mix(in srgb, var(--subject-kanji) 24%, var(--surface-border));
   --metric-action: var(--subject-kanji);
+  --metric-highlight: var(--subject-kanji-soft);
+}
+.dashboard-page .metric-card-link[data-priority="true"] {
+  background: var(--metric-highlight);
+  border-color: color-mix(in srgb, var(--metric-action) 24%, var(--surface-border));
+  box-shadow: inset 0 3px 0 var(--metric-action);
+}
+.dashboard-page .metric-card-link:focus-visible {
+  outline: 2px solid var(--metric-action);
+  outline-offset: 3px;
 }
 .dashboard-page .metric-card .metric-card-action {
   grid-column: 1 / -1;
@@ -357,6 +390,18 @@ textarea::placeholder {
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
+.dashboard-page .metric-card-value {
+  display: flex;
+  align-items: center;
+  min-height: 1lh;
+}
+.metric-count-placeholder {
+  display: block;
+  width: 1.15em;
+  height: 0.19em;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 19%, transparent);
+}
 .dashboard-page .metric-card-link strong {
   display: flex;
   align-items: center;
@@ -385,7 +430,6 @@ textarea::placeholder {
 }
 .dashboard-page .metric-card-link:hover {
   border-color: var(--metric-action, var(--primary));
-  box-shadow: inset 0 0 0 1px var(--metric-action, var(--primary));
 }
 @media (min-width: 981px) {
   .dashboard-widget-grid[data-composition="daily"] {
@@ -415,6 +459,11 @@ textarea::placeholder {
   }
   .dashboard-page .metric-card .metric-card-action svg {
     flex: 0 0 16px;
+  }
+}
+@media (max-width: 360px) {
+  .dashboard-page .metric-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .dashboard-page .course-progress {

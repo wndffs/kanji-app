@@ -165,11 +165,17 @@ test.describe("dashboard smoke", () => {
         .catch(() => undefined);
     });
     await page.goto("/dashboard");
-    await expect(page.getByText("Загружаю данные.", { exact: true })).toBeVisible();
-    await page.clock.fastForward(7100);
+    await expect(page.getByText("Загружаю расписание.", { exact: true })).toBeVisible();
     await expect(
-      page.getByText("Сервер отвечает дольше обычного. Данные ещё не получены.", { exact: true }),
-    ).toBeVisible();
+      page.getByRole("link", { name: "Открыть повторения", exact: true }),
+    ).toHaveAttribute("href", "/reviews");
+    await expect(page.getByRole("link", { name: "Открыть уроки", exact: true })).toHaveAttribute(
+      "href",
+      "/lessons",
+    );
+    await expect(page.locator(".metric-count-placeholder")).toHaveCount(2);
+    await page.clock.fastForward(7100);
+    await expect(page.getByText("Сервер отвечает дольше обычного.", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Повторить загрузку", exact: true }).click();
     await expect(page.locator(".dashboard-page")).toHaveAttribute(
       "data-dashboard-freshness",
@@ -177,6 +183,84 @@ test.describe("dashboard smoke", () => {
     );
     release();
     expect(reads).toBe(2);
+  });
+
+  test("keeps the first screen usable at 320px when the dashboard request times out", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.clock.install();
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(`${API_BASE_URL}/dashboard`, async (route) => {
+      await held;
+      await route
+        .fulfill({ json: buildMinimalDashboard("course-1", "Базовый курс") })
+        .catch(() => undefined);
+    });
+    try {
+      await page.goto("/dashboard");
+      await expect(page.getByText("Загружаю расписание.", { exact: true })).toBeVisible();
+      await page.clock.fastForward(85_100);
+      await expect(page.locator(".dashboard-connection").getByRole("alert")).toHaveText(
+        "Панель не ответила вовремя.",
+      );
+      const links = page.locator(".dashboard-page .metric-card-link");
+      await expect(links).toHaveCount(2);
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate((value) => {
+          document.documentElement.dataset.interfaceTheme = value;
+        }, theme);
+        const [first, second] = [
+          await links.nth(0).boundingBox(),
+          await links.nth(1).boundingBox(),
+        ];
+        expect(first).not.toBeNull();
+        expect(second).not.toBeNull();
+        expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+          320,
+        );
+      }
+      await page.getByRole("link", { name: "Открыть уроки", exact: true }).click();
+      await expect(page).toHaveURL(/\/lessons$/);
+    } finally {
+      release();
+    }
+  });
+
+  test("mounts secondary statistics only after opening them and keeps the daily priority", async ({
+    page,
+  }) => {
+    await signIn(page);
+    const dashboard = buildMinimalDashboard("course-1", "Базовый курс");
+    await page.route(`${API_BASE_URL}/dashboard`, (route) =>
+      route.fulfill({
+        json: { ...dashboard, counts: { ...dashboard.counts, dueReviews: 3 } },
+      }),
+    );
+    await page.goto("/dashboard");
+    await expect(page.getByRole("link", { name: "К повторению: 3", exact: true })).toHaveAttribute(
+      "data-priority",
+      "true",
+    );
+    const workload = page.locator('[data-dashboard-widget="workload"]');
+    await expect(workload).toHaveCount(0);
+    await page.getByText("Статистика и история", { exact: true }).click();
+    const content = workload.getByRole("heading", {
+      name: "Баланс нагрузки",
+      exact: true,
+      includeHidden: true,
+    });
+    await expect(content).toHaveCount(0);
+    await workload.locator("summary").click();
+    await expect(content).toBeVisible();
+    await workload.locator("summary").click();
+    await expect(content).toBeHidden();
+    await expect(content).toHaveCount(1);
   });
 
   test("keeps the daily action primary and opens secondary navigation with keyboard recovery", async ({
