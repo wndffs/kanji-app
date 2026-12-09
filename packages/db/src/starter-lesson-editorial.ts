@@ -10,11 +10,18 @@ export type EditorialMeaningBlock = {
   readonly reason: string;
 };
 
+export type EditorialMeaningAlias = {
+  readonly text: string;
+  readonly locale: MeaningLocale;
+  readonly reason: string;
+};
+
 export type CourseEditorialEntry = {
   readonly itemKey: string;
   readonly hints: Partial<Record<SeedHintType, BilingualText>>;
   readonly referenceMeanings?: readonly BilingualText[];
   readonly meaningBlocks?: readonly EditorialMeaningBlock[];
+  readonly exactMeaningAliases?: readonly EditorialMeaningAlias[];
 };
 
 export const STARTER_LESSON_EDITORIAL: {

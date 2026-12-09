@@ -198,6 +198,9 @@ export class OverridesService {
       answerKind: input.answerKind,
       answer: input.answer,
       acceptedAnswers: card.acceptedAnswers,
+      ...(card.exactOnlyMeaningAnswers === undefined
+        ? {}
+        : { exactOnlyMeaningAnswers: card.exactOnlyMeaningAnswers }),
       blockedAnswers: card.blockedAnswers,
       userAcceptedAnswers: overrides
         .filter((override) => override.overrideType === toOverrideType(input.answerKind))

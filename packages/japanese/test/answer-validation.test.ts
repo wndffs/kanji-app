@@ -255,6 +255,29 @@ describe("English meaning normalization", () => {
 });
 
 describe("conservative typo handling", () => {
+  it("accepts normalized bilingual exact aliases without making them typo candidates", () => {
+    const check = (answer: string, blockedAnswers: string[] = []) =>
+      validateAnswer({
+        answerKind: "meaning",
+        answer,
+        acceptedAnswers: ["reconstruction"],
+        exactOnlyMeaningAnswers: ["реставрация здания", "building restoration"],
+        blockedAnswers,
+      });
+
+    expect(check("  РЕСТАВРАЦИЯ   здания! ")).toMatchObject({ result: "correct" });
+    expect(check("Building restoration.")).toMatchObject({
+      result: "correct",
+      matchSource: "global",
+    });
+    expect(check("building restorationn")).toMatchObject({ result: "wrong" });
+    expect(check("реставрация заданий")).toMatchObject({ result: "wrong" });
+    expect(check("reconstructon")).toMatchObject({ result: "typo" });
+    expect(check("building restoration", ["Building restoration"])).toMatchObject({
+      result: "blocked",
+    });
+  });
+
   it.each([
     ["входить", "выходить"],
     ["immoral", "immortal"],

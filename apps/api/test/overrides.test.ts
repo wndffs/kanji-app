@@ -300,6 +300,22 @@ describe("OverridesService", () => {
     });
   });
 
+  it("grades published exact-only aliases without crediting fuzzy variants", async () => {
+    const { service } = createHarness();
+    const check = (answer: string) =>
+      service.validateAnswerForUser({
+        userId: "owner",
+        cardId: "card-meaning",
+        answerKind: "meaning",
+        answer,
+      });
+    await expect(check("SINGLE   UNIT!")).resolves.toMatchObject({
+      result: "correct",
+      matchSource: "global",
+    });
+    await expect(check("single units")).resolves.toMatchObject({ result: "wrong" });
+  });
+
   it("diagnoses a real kanji reading that is not accepted by this card", async () => {
     const { repository, service } = createHarness();
 
@@ -416,6 +432,7 @@ class InMemoryOverridesRepository extends OverridesRepository {
         cardId: "card-meaning",
         answerKind: "meaning",
         acceptedAnswers: ["one"],
+        exactOnlyMeaningAnswers: ["single unit"],
         blockedAnswers: ["line"],
       },
     ],

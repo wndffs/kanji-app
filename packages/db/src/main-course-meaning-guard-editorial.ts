@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { normalizeMeaning, validateAnswer } from "@kanji-srs/japanese";
 
 import type { MainCourseEditorialEntry } from "./main-course-editorial-entry";
+import { loadPublishedReviewMeaningCards } from "./published-review-meaning-cards";
 import type { EditorialMeaningBlock } from "./starter-lesson-editorial";
 
 function guard(
@@ -67,6 +68,7 @@ export function planEditorialMeaningBlocks(
   entry: { readonly itemKey: string; readonly meaningBlocks: readonly EditorialMeaningBlock[] },
   acceptedAnswers: readonly string[],
   blockedAnswers: readonly string[],
+  exactOnlyMeaningAnswers: readonly string[] = [],
 ) {
   const seen = new Set<string>();
   const pending = [];
@@ -76,16 +78,19 @@ export function planEditorialMeaningBlocks(
       throw new Error(`Invalid editorial meaning block: ${entry.itemKey}.`);
     }
     seen.add(normalizedText);
-    const result = validateAnswer({ answerKind: "meaning", answer: text, acceptedAnswers });
+    const input = {
+      answerKind: "meaning",
+      answer: text,
+      acceptedAnswers,
+      exactOnlyMeaningAnswers,
+    } as const;
+    const result = validateAnswer(input);
     if (result.result === "correct") {
       throw new Error(
         `Editorial meaning block conflicts with an accepted answer: ${entry.itemKey}.`,
       );
     }
-    if (
-      validateAnswer({ answerKind: "meaning", answer: text, acceptedAnswers, blockedAnswers })
-        .result === "blocked"
-    ) {
+    if (validateAnswer({ ...input, blockedAnswers }).result === "blocked") {
       continue;
     }
     if (result.result !== "typo") {
@@ -111,21 +116,7 @@ export async function planPublishedMeaningBlocks(
   if (new Set(itemIds).size !== targets.length) {
     throw new Error("Duplicate editorial meaning block target.");
   }
-  const cards = await db.learningCard.findMany({
-    where: {
-      learningItemId: { in: itemIds },
-      cardType: "REVIEW",
-      promptType: "MEANING",
-      answerType: "MEANING",
-      locale: "ru-RU",
-    },
-    select: {
-      id: true,
-      learningItemId: true,
-      answers: { where: { answerKind: "MEANING" }, select: { text: true } },
-      blockedAnswers: { select: { text: true } },
-    },
-  });
+  const cards = await loadPublishedReviewMeaningCards(db, itemIds);
   return targets.flatMap((target) => {
     const matches = cards.filter(({ learningItemId }) => learningItemId === target.learningItemId);
     const card = matches[0];
@@ -136,8 +127,9 @@ export async function planPublishedMeaningBlocks(
     }
     return planEditorialMeaningBlocks(
       target,
-      card.answers.map(({ text }) => text),
+      card.answers.filter(({ exactOnly }) => !exactOnly).map(({ text }) => text),
       card.blockedAnswers.map(({ text }) => text),
+      card.answers.filter(({ exactOnly }) => exactOnly).map(({ text }) => text),
     ).map((block) => ({ ...block, learningCardId: card.id, sourceKind: "PROJECT_AUTHORED" }));
   });
 }

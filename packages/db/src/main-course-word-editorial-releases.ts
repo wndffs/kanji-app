@@ -1,4 +1,5 @@
 import { EARLY_WORD_EDITORIAL_RELEASES } from "./main-course-early-word-editorial";
+import { MAIN_COURSE_EXACT_WORD_MEANINGS } from "./main-course-exact-word-meanings";
 import { MAIN_COURSE_LEVEL_EIGHT_WORD_EDITORIAL } from "./main-course-level-eight-word-editorial";
 import { MAIN_COURSE_LEVEL_ELEVEN_WORD_EDITORIAL } from "./main-course-level-eleven-word-editorial";
 import { MAIN_COURSE_LEVEL_FOURTEEN_WORD_EDITORIAL } from "./main-course-level-fourteen-word-editorial";
@@ -86,6 +87,10 @@ export const WORD_EDITORIAL_RELEASES = {
   "words-level-six-ten-meaning-guard": release(
     "main-course-word-meaning-guard-editorial",
     MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP,
+  ),
+  "words-levels-six-fourteen-exact-meanings": release(
+    "main-course-exact-word-meanings",
+    MAIN_COURSE_EXACT_WORD_MEANINGS,
   ),
 } as const;
 

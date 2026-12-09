@@ -79,6 +79,7 @@ import { FOUNDATION_LEVEL_TWELVE_EDITORIAL } from "./foundation-level-twelve-edi
 import { FOUNDATION_COMPLETION_EDITORIAL } from "./foundation-level-two-editorial";
 import { buildMainCourseContentBatches, type MainCourseKanjiContent } from "./main-course-content";
 import type { MainCourseEditorialEntry } from "./main-course-editorial-entry";
+import { planPublishedExactMeaningAliases } from "./published-exact-meaning-aliases";
 import {
   assertPublishedWordEditorialBindings,
   type WordEditorialBinding,
@@ -1161,6 +1162,24 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
         ];
       });
       const blockRows = await planPublishedMeaningBlocks(db, meaningBlockTargets);
+      const exactMeaningTargets = resolved.flatMap(({ item, entry }) => {
+        if (entry.exactMeaningAliases === undefined) return [];
+        if (
+          (item.targetType !== "KANJI" && item.targetType !== "WORD") ||
+          entry.exactMeaningAliases.length === 0 ||
+          entry.meaningBlocks !== undefined
+        ) {
+          throw new Error(`Invalid editorial exact meaning target: ${entry.itemKey}.`);
+        }
+        return [
+          {
+            learningItemId: item.id,
+            itemKey: entry.itemKey,
+            exactMeaningAliases: entry.exactMeaningAliases,
+          },
+        ];
+      });
+      const exactMeaningRows = await planPublishedExactMeaningAliases(db, exactMeaningTargets);
       const currentHints = await db.hint.findMany({
         where: { learningItemId: { in: resolved.map(({ item }) => item.id) } },
         select: {
@@ -1230,12 +1249,15 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
         newHints: hintRows.length,
         newReferenceMeanings: meaningRows.length,
         ...(meaningBlockTargets.length === 0 ? {} : { newMeaningBlocks: blockRows.length }),
+        ...(exactMeaningTargets.length === 0
+          ? {}
+          : { newExactMeaningAliases: exactMeaningRows.length }),
         alreadyApplied: existing !== null,
       };
       if (existing !== null) {
         if (
           existing.status !== "SUCCESS" ||
-          hintRows.length + meaningRows.length + blockRows.length !== 0
+          hintRows.length + meaningRows.length + blockRows.length + exactMeaningRows.length !== 0
         ) {
           throw new Error("Course editorial receipt no longer matches the stored content.");
         }
@@ -1246,6 +1268,8 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
       if (hintRows.length > 0) await db.hint.createMany({ data: hintRows });
       if (meaningRows.length > 0) await db.kanjiMeaning.createMany({ data: meaningRows });
       if (blockRows.length > 0) await db.blockedAnswer.createMany({ data: blockRows });
+      if (exactMeaningRows.length > 0)
+        await db.learningAnswer.createMany({ data: exactMeaningRows });
       const run = await db.importRun.create({
         data: {
           dataSourceId: source.id,

@@ -596,6 +596,7 @@ model LearningAnswer {
   answerKind     AnswerKind
   locale         String
   isPrimary      Boolean           @default(false)
+  exactOnly      Boolean           @default(false)
   sourceKind     ContentSourceKind @default(PROJECT_AUTHORED)
   learningCard   LearningCard      @relation(fields: [learningCardId], references: [id], onDelete: Cascade)
 

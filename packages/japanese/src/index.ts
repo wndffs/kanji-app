@@ -26,6 +26,7 @@ export type AnswerValidationInput = {
   readonly answerKind: AnswerKind;
   readonly answer: string;
   readonly acceptedAnswers: readonly string[];
+  readonly exactOnlyMeaningAnswers?: readonly string[];
   readonly blockedAnswers?: readonly string[];
   readonly userAcceptedAnswers?: readonly string[];
   readonly typoTolerance?: TypoToleranceConfig;
@@ -266,8 +267,10 @@ function validateMeaningAnswer(input: AnswerValidationInput): AnswerValidationRe
     return blockedResult("meaning", normalizedAnswer, blockedAnswer.raw);
   }
 
-  const acceptedAnswers = buildMeaningAcceptedAnswers(input);
-  const exactMatch = acceptedAnswers.find((accepted) =>
+  const globalAnswers = expandMeaningAnswers(input.acceptedAnswers, "global");
+  const exactOnly = expandMeaningAnswers(input.exactOnlyMeaningAnswers ?? [], "global");
+  const userAnswers = expandMeaningAnswers(input.userAcceptedAnswers ?? [], "user");
+  const exactMatch = [...globalAnswers, ...exactOnly, ...userAnswers].find((accepted) =>
     normalizedCandidates.includes(accepted.normalized),
   );
 
@@ -275,7 +278,11 @@ function validateMeaningAnswer(input: AnswerValidationInput): AnswerValidationRe
     return exactResult("meaning", normalizedAnswer, exactMatch);
   }
 
-  const typoMatch = findTypoMatch(normalizedCandidates, acceptedAnswers, input.typoTolerance);
+  const typoMatch = findTypoMatch(
+    normalizedCandidates,
+    [...globalAnswers, ...userAnswers],
+    input.typoTolerance,
+  );
 
   if (typoMatch !== null) {
     return {
@@ -315,13 +322,6 @@ function buildReadingBlockedAnswers(answers: readonly string[]): NormalizedBlock
       normalized: normalizeJapaneseReading(answer),
     }))
     .filter((candidate) => candidate.normalized.length > 0);
-}
-
-function buildMeaningAcceptedAnswers(input: AnswerValidationInput): NormalizedAnswerCandidate[] {
-  return [
-    ...expandMeaningAnswers(input.acceptedAnswers, "global"),
-    ...expandMeaningAnswers(input.userAcceptedAnswers ?? [], "user"),
-  ];
 }
 
 function buildMeaningBlockedAnswers(answers: readonly string[]): NormalizedBlockedAnswer[] {

@@ -92,10 +92,18 @@ export class PrismaOverridesRepository extends OverridesRepository {
       return null;
     }
 
+    const acceptedAnswers: string[] = [];
+    const exactOnlyMeaningAnswers: string[] = [];
+    for (const { answerKind, exactOnly, text } of card.answers) {
+      (answerKind === "MEANING" && exactOnly ? exactOnlyMeaningAnswers : acceptedAnswers).push(
+        text,
+      );
+    }
     return {
       cardId: card.id,
       answerKind: card.answerType === "READING" ? "reading" : "meaning",
-      acceptedAnswers: card.answers.map((answer) => answer.text),
+      acceptedAnswers,
+      exactOnlyMeaningAnswers,
       blockedAnswers: card.blockedAnswers.map((answer) => answer.text),
       kanjiTargetId:
         card.answerType === "READING" && card.learningItem.targetType === "KANJI"

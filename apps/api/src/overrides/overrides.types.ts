@@ -36,6 +36,7 @@ export type CardAnswerValidationRecord = {
   readonly cardId: string;
   readonly answerKind: JapaneseAnswerKind;
   readonly acceptedAnswers: readonly string[];
+  readonly exactOnlyMeaningAnswers?: readonly string[];
   readonly blockedAnswers: readonly string[];
   readonly kanjiTargetId?: string | null;
 };
