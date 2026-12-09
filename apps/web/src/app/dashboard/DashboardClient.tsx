@@ -50,14 +50,12 @@ import {
 } from "../../lib/api-client";
 import { clearStoredSession, readStoredSession, updateStoredUser } from "../../lib/auth-storage";
 import { formatAccuracy, formatCount, formatForecastBucket } from "../../lib/dashboard-format";
+import { startStudyReadDeadline, STUDY_READ_SLOW_MS } from "../../lib/study-read-deadline";
 import {
   type NewLearnerGuideState,
   type NewLearnerStepStatus,
   resolveNewLearnerGuideState,
 } from "../../lib/new-learner-guide";
-
-const DASHBOARD_SLOW_RESPONSE_MS = 7_000;
-const DASHBOARD_REQUEST_TIMEOUT_MS = 85_000;
 
 type DashboardState =
   | { readonly status: "checking" }
@@ -170,12 +168,8 @@ function OwnedDashboardClient({
     }
 
     let cancelled = false;
-    let timedOut = false;
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => {
-      timedOut = true;
-      controller.abort();
-    }, DASHBOARD_REQUEST_TIMEOUT_MS);
+    const deadline = startStudyReadDeadline(controller);
     const generation = dashboardSnapshotGeneration();
     const requestIdentity = { accountId, settingsKey, token: ownerToken };
     setRefreshing(true);
@@ -210,7 +204,7 @@ function OwnedDashboardClient({
           return;
         }
 
-        const message = timedOut
+        const message = deadline.expired()
           ? "Панель не ответила вовремя."
           : error instanceof Error
             ? error.message
@@ -221,13 +215,13 @@ function OwnedDashboardClient({
         );
       })
       .finally(() => {
-        window.clearTimeout(timeout);
+        deadline.clear();
         if (!cancelled && ownsSession(ownerToken)) setRefreshing(false);
       });
 
     return () => {
       cancelled = true;
-      window.clearTimeout(timeout);
+      deadline.clear();
       controller.abort();
     };
   }, [ownerToken, accountId, settingsKey, refreshRevision]);
@@ -426,7 +420,7 @@ function DashboardPending({
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (status !== "loading") return;
-    const timer = window.setTimeout(() => setSlow(true), DASHBOARD_SLOW_RESPONSE_MS);
+    const timer = window.setTimeout(() => setSlow(true), STUDY_READ_SLOW_MS);
     return () => window.clearTimeout(timer);
   }, [status]);
   const canNavigate = status !== "checking";

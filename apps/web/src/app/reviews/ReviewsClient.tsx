@@ -35,6 +35,8 @@ import { ReviewQueueBrowser } from "../../components/ReviewQueueBrowser";
 import { ReviewItemBreakdown } from "../../components/ReviewItemBreakdown";
 import { StudyAnswerInput } from "../../components/StudyAnswerInput";
 import { StudyQuestion } from "../../components/StudyQuestion";
+import { StudyQueueNotice } from "../../components/StudyQueueNotice";
+import { startStudyReadDeadline } from "../../lib/study-read-deadline";
 import {
   prepareStudyAnswer,
   resolveStudyAnswerMode,
@@ -192,10 +194,10 @@ function ReviewsScreen({ timezone }: { readonly timezone: string }) {
       setQueueState({ status: "unauthenticated" });
       return;
     }
-    const isCurrent = () =>
-      !controller.signal.aborted &&
-      revision === requestRevision.current &&
-      ownsSession(storedSession.token);
+    const ownsRequest = () =>
+      revision === requestRevision.current && ownsSession(storedSession.token);
+    const isCurrent = () => !controller.signal.aborted && ownsRequest();
+    const deadline = startStudyReadDeadline(controller);
     setIsRefreshing(true);
     setReadError(null);
 
@@ -256,7 +258,7 @@ function ReviewsScreen({ timezone }: { readonly timezone: string }) {
         vacationStartedAt: queue.vacationStartedAt ?? null,
       });
     } catch (error: unknown) {
-      if (!isCurrent()) return;
+      if (!ownsRequest() || (controller.signal.aborted && !deadline.expired())) return;
       controller.abort();
       if (error instanceof ApiError && error.status === 401) {
         clearStoredSession();
@@ -264,17 +266,21 @@ function ReviewsScreen({ timezone }: { readonly timezone: string }) {
         return;
       }
 
+      const message = deadline.expired()
+        ? "Очередь повторений не ответила вовремя."
+        : error instanceof Error
+          ? error.message
+          : preserve
+            ? "Не удалось обновить очередь."
+            : "Не удалось загрузить очередь повторений.";
       if (preserve) {
-        setReadError(error instanceof Error ? error.message : "Не удалось обновить очередь.");
+        setReadError(message);
         return;
       }
 
-      setQueueState({
-        status: "error",
-        message:
-          error instanceof Error ? error.message : "Не удалось загрузить очередь повторений.",
-      });
+      setQueueState({ status: "error", message });
     } finally {
+      deadline.clear();
       if (
         readRequest.current === controller &&
         revision === requestRevision.current &&
@@ -719,18 +725,19 @@ function ReviewsScreen({ timezone }: { readonly timezone: string }) {
     }
   }
 
-  if (queueState.status === "checking" || queueState.status === "loading") {
+  if (
+    queueState.status === "checking" ||
+    queueState.status === "loading" ||
+    queueState.status === "error"
+  ) {
     return (
-      <section className="page-stack" aria-busy="true">
-        <div className="page-heading">
-          <h1>Повторения</h1>
-          <p>Загружаю очередь карточек.</p>
-        </div>
-        <div className="review-loading-grid" aria-hidden="true">
-          <div className="panel skeleton" />
-          <div className="panel skeleton" />
-        </div>
-      </section>
+      <StudyQueueNotice
+        title="Повторения"
+        status={queueState.status}
+        message={queueState.status === "error" ? queueState.message : "Загружаю очередь карточек."}
+        alternate={{ href: "/lessons", label: "К урокам" }}
+        onRetry={() => void loadQueue()}
+      />
     );
   }
 
@@ -746,23 +753,6 @@ function ReviewsScreen({ timezone }: { readonly timezone: string }) {
           <Link className="primary-action" href="/login">
             Войти
           </Link>
-        </div>
-      </section>
-    );
-  }
-
-  if (queueState.status === "error") {
-    return (
-      <section className="page-stack">
-        <div className="page-heading">
-          <h1>Повторения</h1>
-          <p>Очередь сейчас недоступна.</p>
-        </div>
-        <div className="notice-panel error-panel">
-          <p role="alert">{queueState.message}</p>
-          <button className="secondary-action" onClick={() => void loadQueue()} type="button">
-            Повторить загрузку
-          </button>
         </div>
       </section>
     );

@@ -9,6 +9,42 @@ const ACCESS_TOKEN = "test-token";
 const SESSION_ID = "lesson-session-1";
 
 test.describe("lesson session", () => {
+  test("times out a stalled lesson queue and recovers on explicit retry", async ({ page }) => {
+    await signIn(page);
+    await mockLessonApi(page);
+    await page.clock.install();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let reads = 0;
+    await page.route(`${API_BASE_URL}/lessons/queue?offset=0**`, async (route) => {
+      if (++reads !== 1) return route.fallback();
+      await gate;
+      await route.fulfill({ json: queueResponse([]) }).catch(() => undefined);
+    });
+    try {
+      await page.goto("/lessons");
+      await expect.poll(() => reads).toBe(1);
+      const main = page.getByRole("main");
+      await expect(main.getByRole("status")).toContainText("Загружаю очередь");
+      await expect(main.getByRole("link", { name: "К курсам" })).toHaveAttribute(
+        "href",
+        "/courses",
+      );
+      await page.clock.fastForward(7_100);
+      await expect(main.getByRole("status")).toContainText("Сервер отвечает дольше обычного.");
+      await page.clock.fastForward(78_100);
+      await expect(main.getByRole("alert")).toHaveText("Очередь уроков не ответила вовремя.");
+      expect(reads).toBe(1);
+      await main.getByRole("button", { name: "Повторить загрузку" }).click();
+      await expect(main.getByRole("button", { name: "Начать урок", exact: true })).toBeVisible();
+      expect(reads).toBe(2);
+    } finally {
+      release();
+    }
+  });
+
   test("finishes already-learned materials after reload without resubmitting answers", async ({
     page,
   }) => {

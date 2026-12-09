@@ -220,7 +220,8 @@ test.describe("dashboard smoke", () => {
         ];
         expect(first).not.toBeNull();
         expect(second).not.toBeNull();
-        expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height);
+        expect(second!.y).toBe(first!.y);
+        expect(first!.x + first!.width).toBeLessThanOrEqual(second!.x);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
           320,
         );
@@ -814,6 +815,21 @@ test.describe("dashboard smoke", () => {
     );
     expect(first!.y).toBe(second!.y);
     expect(first!.x + first!.width).toBeLessThanOrEqual(second!.x);
+    for (const card of await metrics.locator(".metric-card").all()) {
+      expect(
+        await card.evaluate((element) => {
+          const label = element.querySelector(".metric-card-action");
+          if (label === null) return false;
+          const bounds = element.getBoundingClientRect();
+          const text = label.getBoundingClientRect();
+          return (
+            text.right <= bounds.right &&
+            text.bottom <= bounds.bottom &&
+            label.scrollWidth <= label.clientWidth
+          );
+        }),
+      ).toBe(true);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

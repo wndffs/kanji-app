@@ -216,6 +216,43 @@ test.describe("review session", () => {
     expect(reads).toBe(2);
   });
 
+  test("restarts a slow review read without waiting for its deadline", async ({ page }) => {
+    await signIn(page);
+    await mockReviewApi(page);
+    await page.clock.install();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let reads = 0;
+    await page.route(`${API_BASE_URL}/reviews/active`, async (route) => {
+      if (++reads !== 1) return route.fallback();
+      await gate;
+      await route.fulfill({ status: 503, json: { message: "Old request" } }).catch(() => undefined);
+    });
+    try {
+      await page.goto("/reviews");
+      await expect.poll(() => reads).toBe(1);
+      await page.clock.fastForward(7_100);
+      const main = page.getByRole("main");
+      await expect(main.getByRole("status")).toContainText("Сервер отвечает дольше обычного.");
+      await expect(main.getByRole("link", { name: "К урокам" })).toHaveAttribute(
+        "href",
+        "/lessons",
+      );
+      await main.getByRole("button", { name: "Повторить загрузку" }).click();
+      await expect(
+        main.getByRole("button", { name: "Начать повторение", exact: true }),
+      ).toBeEnabled();
+      expect(reads).toBe(2);
+      release();
+      await page.clock.fastForward(85_100);
+      await expect(main.getByRole("alert")).toHaveCount(0);
+    } finally {
+      release();
+    }
+  });
+
   test("blocks start during settings save and ignores its stale-owner completion", async ({
     page,
   }) => {

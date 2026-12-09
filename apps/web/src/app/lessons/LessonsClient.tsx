@@ -41,6 +41,7 @@ import { useStudyFocus } from "../../components/StudyFocus";
 import { SectionDisclosure } from "../../components/SectionDisclosure";
 import { StudyAnswerInput } from "../../components/StudyAnswerInput";
 import { StudyQuestion } from "../../components/StudyQuestion";
+import { StudyQueueNotice } from "../../components/StudyQueueNotice";
 import {
   prepareStudyAnswer,
   resolveStudyAnswerMode,
@@ -79,6 +80,7 @@ import { useJapaneseSpeech } from "../../lib/use-japanese-speech";
 import { useLessonPronunciationPreferences } from "../../lib/use-lesson-pronunciation-preferences";
 import { useTranslationDisplayMode } from "../../lib/use-translation-display-mode";
 import { useStoredSession, ownsSession } from "../../lib/use-stored-session";
+import { startStudyReadDeadline } from "../../lib/study-read-deadline";
 import {
   DEFAULT_LESSON_BROWSER,
   LESSON_PICKER_PAGE_SIZE,
@@ -219,10 +221,10 @@ function LessonsScreen({
       setQueueState({ status: "unauthenticated" });
       return;
     }
-    const isCurrent = () =>
-      !controller.signal.aborted &&
-      queueRequest.current === controller &&
-      ownsSession(storedSession.token);
+    const ownsRequest = () =>
+      queueRequest.current === controller && ownsSession(storedSession.token);
+    const isCurrent = () => !controller.signal.aborted && ownsRequest();
+    const deadline = startStudyReadDeadline(controller);
 
     setQueueState({ status: "loading" });
     setHasOpenedPicker(false);
@@ -335,7 +337,7 @@ function LessonsScreen({
         ),
       );
     } catch (error: unknown) {
-      if (!isCurrent()) return;
+      if (!ownsRequest() || (controller.signal.aborted && !deadline.expired())) return;
       if (error instanceof ApiError && error.status === 401) {
         clearStoredSession();
         setQueueState({ status: "unauthenticated" });
@@ -344,8 +346,14 @@ function LessonsScreen({
 
       setQueueState({
         status: "error",
-        message: error instanceof Error ? error.message : "Не удалось загрузить очередь уроков.",
+        message: deadline.expired()
+          ? "Очередь уроков не ответила вовремя."
+          : error instanceof Error
+            ? error.message
+            : "Не удалось загрузить очередь уроков.",
       });
+    } finally {
+      deadline.clear();
     }
   }, [requestedDeckId]);
 
@@ -942,18 +950,25 @@ function LessonsScreen({
     }
   }
 
-  if (queueState.status === "checking" || queueState.status === "loading") {
+  if (
+    queueState.status === "checking" ||
+    queueState.status === "loading" ||
+    queueState.status === "error"
+  ) {
     return (
-      <section className="page-stack" aria-busy="true">
-        <div className="page-heading">
-          <h1>Уроки</h1>
-          <p>Загружаю очередь новых материалов.</p>
-        </div>
-        <div className="lesson-preview-grid" aria-hidden="true">
-          <div className="panel skeleton" />
-          <div className="panel skeleton" />
-        </div>
-      </section>
+      <StudyQueueNotice
+        title="Уроки"
+        status={queueState.status}
+        message={
+          queueState.status === "error" ? queueState.message : "Загружаю очередь новых материалов."
+        }
+        alternate={
+          requestedDeckId === null
+            ? { href: "/courses", label: "К курсам" }
+            : { href: "/decks", label: "К колодам" }
+        }
+        onRetry={() => void loadQueue()}
+      />
     );
   }
 
@@ -968,26 +983,6 @@ function LessonsScreen({
           <p>Войдите, чтобы открыть свои уроки.</p>
           <Link className="primary-action" href="/login">
             Войти
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
-  if (queueState.status === "error") {
-    return (
-      <section className="page-stack">
-        <div className="page-heading">
-          <h1>Уроки</h1>
-          <p>Очередь сейчас недоступна.</p>
-        </div>
-        <div className="notice-panel error-panel">
-          <p role="alert">{queueState.message}</p>
-          <button className="secondary-action" onClick={() => void loadQueue()} type="button">
-            Повторить загрузку
-          </button>
-          <Link className="inline-link" href={requestedDeckId === null ? "/courses" : "/decks"}>
-            {requestedDeckId === null ? "К курсам" : "К колодам"}
           </Link>
         </div>
       </section>
