@@ -5,6 +5,7 @@ on:
     tags:
       - publish-foundation-editorial-2026-11-26
       - publish-lesson-editorial-*
+      - publish-database-migrations-2026-12-09
   workflow_dispatch:
     inputs:
       rolled_back_migration:
@@ -49,13 +50,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Require the explicit editorial tag on the current main commit
+      - name: Require the explicit release tag on the current main commit
         if: github.event_name == 'push'
         run: |
           git fetch --no-tags --depth=1 origin refs/heads/main
           test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
 
-      - name: Select an editorial release without migrations
+      - name: Select the release mode
         id: editorial
         env:
           SEED_REQUESTED: ${{ inputs.seed_starter }}
@@ -69,6 +70,8 @@ jobs:
             batch="$GITHUB_REF_NAME"
             if [ "$batch" = publish-foundation-editorial-2026-11-26 ]; then
               batch=foundation
+            elif [ "$batch" = publish-database-migrations-2026-12-09 ]; then
+              batch=""
             fi
           else
             selections=()
@@ -135,7 +138,7 @@ jobs:
         run: npm exec -- prisma migrate resolve --rolled-back "$FAILED_MIGRATION"
 
       - name: Apply Prisma migrations
-        if: ${{ github.event_name == 'workflow_dispatch' && steps.editorial.outputs.batch == '' }}
+        if: ${{ steps.editorial.outputs.batch == '' && (github.event_name == 'workflow_dispatch' || github.ref_name == 'publish-database-migrations-2026-12-09') }}
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
           NODE_ENV: production
