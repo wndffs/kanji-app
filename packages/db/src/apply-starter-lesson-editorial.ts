@@ -3,12 +3,16 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 
 import { buildStarterCourseSeed, type StarterCourseSeedTarget } from "./course-seed";
 import { CURATION_SOURCE_NAMES } from "./curation-source-names";
-import { EARLY_WORD_EDITORIAL_RELEASES } from "./main-course-early-word-editorial";
 import {
   registeredMainWordEditorialSlots,
   type MainCourseWordEditorialEntry,
 } from "./main-course-word-editorial-entry";
 import { MAIN_COURSE_WORD_MEANING_GUARD_EDITORIAL } from "./main-course-word-meaning-guard-editorial";
+import {
+  WORD_EDITORIAL_RELEASES,
+  WORD_EDITORIAL_VERSIONS,
+  type WordEditorialBatch,
+} from "./main-course-word-editorial-releases";
 import {
   MAIN_COURSE_MEANING_GUARD_EDITORIAL,
   planPublishedMeaningBlocks,
@@ -113,9 +117,7 @@ type EditorialRelease = {
 
 const batchVersions = {
   "main-course-word-meaning-guard": MAIN_COURSE_WORD_MEANING_GUARD_EDITORIAL.version,
-  "words-level-three-four": EARLY_WORD_EDITORIAL_RELEASES["words-level-three-four"].version,
-  "words-level-five-first": EARLY_WORD_EDITORIAL_RELEASES["words-level-five-first"].version,
-  "words-level-five-second": EARLY_WORD_EDITORIAL_RELEASES["words-level-five-second"].version,
+  ...WORD_EDITORIAL_VERSIONS,
   "main-course-meaning-guard": MAIN_COURSE_MEANING_GUARD_EDITORIAL.version,
   starter: STARTER_LESSON_EDITORIAL.version,
   foundation: FOUNDATION_KANJI_EDITORIAL.version,
@@ -976,14 +978,10 @@ export function applyMainCourseMeaningGuardEditorial(prisma: PrismaClient, mode:
   );
 }
 
-export function earlyWordEditorialApply(batch: keyof typeof EARLY_WORD_EDITORIAL_RELEASES) {
+export function wordEditorialApply(batch: WordEditorialBatch) {
+  const { content, sourceFileName } = WORD_EDITORIAL_RELEASES[batch];
   return (prisma: PrismaClient, mode: "plan" | "apply") =>
-    applyRegisteredWordEditorial(
-      prisma,
-      mode,
-      EARLY_WORD_EDITORIAL_RELEASES[batch],
-      "packages/db/src/main-course-early-word-editorial.ts",
-    );
+    applyRegisteredWordEditorial(prisma, mode, content, sourceFileName);
 }
 
 export function applyMainCourseWordMeaningGuardEditorial(

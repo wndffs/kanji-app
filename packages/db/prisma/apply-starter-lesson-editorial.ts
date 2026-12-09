@@ -65,10 +65,11 @@ import {
   applyStarterLessonEditorial,
   applyMainCourseMeaningGuardEditorial,
   applyMainCourseWordMeaningGuardEditorial,
-  earlyWordEditorialApply,
+  wordEditorialApply,
   resolveEditorialBatch,
   shouldRetryEditorialPlan,
 } from "../src/apply-starter-lesson-editorial";
+import { isWordEditorialBatch } from "../src/main-course-word-editorial-releases";
 
 const mode = process.argv[2];
 const batch = resolveEditorialBatch(process.argv[3] ?? "starter");
@@ -78,11 +79,8 @@ if ((mode !== "plan" && mode !== "apply") || batch === undefined || process.argv
   );
 }
 
-const run = {
+const nonWordEditorialApply = {
   starter: applyStarterLessonEditorial,
-  "words-level-three-four": earlyWordEditorialApply("words-level-three-four"),
-  "words-level-five-first": earlyWordEditorialApply("words-level-five-first"),
-  "words-level-five-second": earlyWordEditorialApply("words-level-five-second"),
   "main-course-meaning-guard": applyMainCourseMeaningGuardEditorial,
   "main-course-word-meaning-guard": applyMainCourseWordMeaningGuardEditorial,
   foundation: applyFoundationKanjiEditorial,
@@ -145,7 +143,8 @@ const run = {
   "foundation-level-fifty-six": applyFoundationLevelFiftySixEditorial,
   "foundation-level-fifty-seven": applyFoundationLevelFiftySevenEditorial,
   "foundation-level-fifty-eight": applyFoundationLevelFiftyEightEditorial,
-}[batch];
+};
+const run = isWordEditorialBatch(batch) ? wordEditorialApply(batch) : nonWordEditorialApply[batch];
 for (let attempt = 1; ; attempt++) {
   const prisma = new PrismaClient();
   try {

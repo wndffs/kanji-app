@@ -1,0 +1,72 @@
+import { wordNotes } from "./main-course-word-editorial-entry";
+
+export const MAIN_COURSE_LEVEL_NINE_WORD_EDITORIAL = {
+  version: "main-course-level-nine-word-editorial-01",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    wordNotes(
+      "並木",
+      "なみき",
+      "並木 — ряд деревьев, часто вдоль дороги или берега. 並木が続く значит, что деревья тянутся в ряд и дальше; слово не требует двух рядов по обе стороны.",
+      "並木 is a row of trees, often along a road or river. 並木が続く says the row continues; it need not run on both sides of the route.",
+      "Раздели 並木 на なみ・き. Последнее き знакомо как отдельное 木 «дерево». В 並ぶ（ならぶ, стоять в ряд） у первого знака другая форма чтения.",
+      "Read 並木 as なみ・き. The final き is familiar from standalone 木, tree. The first character has a different reading in 並ぶ（ならぶ, stand in a line）。",
+    ),
+    wordNotes(
+      "育児",
+      "いくじ",
+      "育児 — уход за детьми и их воспитание, включая повседневные дела. 育児を分担する означает распределять обязанности по уходу, а не только учить ребёнка.",
+      "育児 means child-rearing or childcare, including ordinary daily tasks. 育児を分担する is sharing that work, not only teaching a child.",
+      "Читай 育児 как いく・じ. Конец じ передаёт 児 «ребёнок»; 育つ（そだつ, расти） использует для 育 другое, японское чтение.",
+      "Use いく・じ for 育児. The final じ is from 児, child. 育つ（そだつ, to grow up） gives 育 a different native reading.",
+    ),
+    wordNotes(
+      "満足",
+      "まんぞく",
+      "満足 — удовлетворённость тем, как что-то получилось. 結果に満足する значит быть довольным результатом; 不満 выражает противоположное, недовольство.",
+      "満足 means satisfaction with how something turned out. 結果に満足する is to be satisfied with an outcome. Its opposite 不満 refers to dissatisfaction.",
+      "Раздели 満足 на まん・ぞく, со звонким ぞ. В 不足（ふそく, нехватка） тот же 足 даёт незвонкое そく: это сравнение чтений, не пара антонимов.",
+      "Read 満足 as まん・ぞく with voiced ぞ. 不足（ふそく, shortage） uses unvoiced そく for the same final character and has a different meaning.",
+    ),
+    wordNotes(
+      "見せる",
+      "みせる",
+      "見せる — показывать что-либо другому. В 券を見せる человек предъявляет билет; то, что билет виден сам по себе, выражает другой глагол, 見える.",
+      "見せる means to show something to someone. 券を見せる is to show a ticket; 見える instead describes something being visible.",
+      "В 見せる слышно み・せる: み относится к знаку, せる уже записано. Сравни 見える（みえる, быть видимым）, где после み звучит える.",
+      "Read 見せる as み・せる. The kanji supplies み and the kana give せる. Compare 見える（みえる, to be visible）, which ends in える instead.",
+    ),
+    wordNotes(
+      "体系的",
+      "たいけいてき",
+      "体系的 — систематический, устроенный по связной системе. 文法を体系的に学ぶ значит изучать грамматику по системе, связывая темы между собой, а не просто заниматься часто.",
+      "体系的 means systematic, organized into a coherent structure. 文法を体系的に学ぶ implies a structured approach rather than merely studying often.",
+      "Прочитай 体系（たいけい, система） и добавь てき: たいけい・てき. В наречии 体系的に после этого появляется отдельная кана に.",
+      "Start with 体系（たいけい, system） and add てき: たいけい・てき. To make the adverb 体系的に, add the separately written に afterward.",
+    ),
+    wordNotes(
+      "券",
+      "けん",
+      "券 — билет или талон, который даёт право на вход или услугу. 入口で券を見せる значит предъявить билет на входе, а не показать удостоверение личности.",
+      "券 is a ticket or voucher that grants access or a service. 入口で券を見せる says to show it at the entrance, not to present an identity document.",
+      "Отдельное 券 читается けん. То же чтение замыкает 入場券（にゅうじょうけん, входной билет）: первая часть уточняет, для чего билет.",
+      "Read standalone 券 as けん. The same sound ends 入場券（にゅうじょうけん, admission ticket）, where the first part says what access is granted.",
+    ),
+    wordNotes(
+      "高らか",
+      "たからか",
+      "高らか — громкий, звонкий, звучащий в полную силу. 高らかに歌う — звонко петь; слово не обязательно означает высокую музыкальную ноту.",
+      "高らか means loud and resounding. 高らかに歌う is to sing out; the word describes how the sound carries, not necessarily a high musical pitch.",
+      "Читай 高らか как たか・らか. Знак даёт たか, как в 高い（たかい, высокий）, а видимые らか дополняют это слово.",
+      "Read 高らか as たか・らか. The first part matches 高い（たかい, high）, and the last part is the printed kana らか.",
+    ),
+    wordNotes(
+      "高音",
+      "こうおん",
+      "高音 — высокий по тону звук или нота. В песне он может быть труден для голоса; громкость сама по себе высокой ноты не создаёт.",
+      "高音 means a high sound or high note in pitch. A song's high notes may be hard to sing, regardless of how loud or soft they are.",
+      "Раздели 高音 на こう・おん. Долгое こう принадлежит 高, а отдельное おん относится к 音; не подставляй たか из 高い.",
+      "Read 高音 as こう・おん. Long こう belongs to 高 and おん to 音; do not substitute the native たか from 高い.",
+    ),
+  ],
+} as const;
