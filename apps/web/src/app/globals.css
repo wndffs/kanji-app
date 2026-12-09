@@ -4906,8 +4906,7 @@ textarea:focus-visible {
   gap: 10px;
 }
 
-.kana-choice-grid button,
-.kana-match-column button {
+.kana-choice-grid button {
   min-width: 0;
   min-height: 64px;
   border: 1px solid var(--surface-border);
@@ -4919,8 +4918,7 @@ textarea:focus-visible {
   font-weight: 800;
 }
 
-.kana-choice-grid.is-kana button,
-.kana-match-column:first-child button {
+.kana-choice-grid.is-kana button {
   font-family: "Noto Sans JP", "Yu Gothic", sans-serif;
   font-size: 34px;
 }
@@ -4933,52 +4931,142 @@ textarea:focus-visible {
 }
 
 .kana-matching {
-  width: min(100%, 460px);
+  width: min(100%, 520px);
   display: grid;
-  justify-items: stretch;
-  gap: 18px;
+  min-width: 0;
+  gap: 16px;
+  margin-inline: auto;
 }
 
-.kana-matching > .eyebrow,
-.kana-matching > .secondary-action,
-.kana-match-status {
-  justify-self: center;
+.kana-match-heading,
+.kana-match-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.kana-match-heading h3,
+.kana-match-count {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.kana-match-count {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .kana-match-board {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
 }
 
 .kana-match-column {
   display: grid;
-  align-content: start;
-  grid-auto-rows: 68px;
-  gap: 10px;
+  grid-template-rows: auto;
+  grid-auto-rows: 62px;
+  gap: 8px;
   min-width: 0;
 }
 
+.kana-match-column-label {
+  padding-inline: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
 .kana-match-column button {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  line-height: 1.1;
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--surface-border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.2;
   overflow-wrap: anywhere;
-  padding: 4px 8px;
+  padding: 6px 26px;
+}
+
+.kana-match-column button[lang="ja"] {
+  font-family: "Noto Sans JP", "Yu Gothic", sans-serif;
+  font-size: 32px;
+}
+
+.kana-match-column button:not(:disabled):hover,
+.kana-match-column button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--surface-strong);
+}
+
+.kana-match-column button:disabled:not(.is-matched, [aria-pressed="true"]) {
+  color: var(--muted);
 }
 
 .kana-match-column button.is-matched {
   border-color: var(--success);
   background: var(--success-surface);
   color: var(--success-ink);
-  opacity: 0.55;
+}
+
+.kana-match-column button svg {
+  position: absolute;
+  inset-inline-end: 8px;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+
+.kana-match-footer {
+  min-height: 51px;
+  padding-block-start: 8px;
+  border-top: 1px solid var(--surface-border);
 }
 
 .kana-match-status {
-  min-height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--muted);
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kana-match-status[data-result="correct"] {
+  color: var(--success-ink);
+}
+
+.kana-match-status[data-result="wrong"] {
+  color: var(--danger);
+}
+
+.kana-match-status svg {
+  flex: none;
+}
+
+@media (max-width: 480px) {
+  .kana-match-board {
+    gap: 8px;
+  }
+
+  .kana-match-column {
+    grid-auto-rows: 54px;
+  }
+
+  .kana-match-column button {
+    padding-inline: 20px;
+  }
+
+  .kana-match-column button svg {
+    width: 14px;
+    inset-inline-end: 4px;
+  }
 }
 
 .kana-tracing {

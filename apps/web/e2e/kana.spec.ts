@@ -19,6 +19,91 @@ const API_BASE_URL = "http://localhost:3001";
 const ACCESS_TOKEN = "kana-token";
 
 test.describe("kana lessons", () => {
+  test("keeps matching pairs aligned and supports keyboard recovery between confirmed answers", async ({
+    page,
+  }, testInfo) => {
+    await signIn(page);
+    await mockKanaApi(page);
+    if (testInfo.project.name === "mobile") await page.setViewportSize({ width: 320, height: 740 });
+    const base = buildProgress("hiragana", ["あ", "い", "う"]);
+    const progress: KanaAssessmentProgressDto = {
+      ...base,
+      attemptedCount: 1,
+      items: base.items.map((item, index) => (index === 0 ? { ...item, attemptCount: 3 } : item)),
+    };
+    const profiles = new Map<KanaScript, KanaAssessmentProgressDto>([["hiragana", progress]]);
+    await page.route(`${API_BASE_URL}/kana/assessment?script=hiragana`, (route) =>
+      route.fulfill({ json: progress }),
+    );
+    await page.route(`${API_BASE_URL}/kana/lessons?script=hiragana`, (route) =>
+      route.fulfill({ json: buildLessonPath(progress) }),
+    );
+    let release!: () => void;
+    const firstAnswer = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let writes = 0;
+    await page.route(`${API_BASE_URL}/kana/lessons/answer`, async (route) => {
+      if (++writes === 1) await firstAnswer;
+      await answerKanaRoute(route, profiles);
+    });
+    try {
+      await page.goto("/kana?script=hiragana&mode=lessons&unit=hiragana-vowels&character=あ");
+      const board = page.locator(".kana-matching");
+      const count = board.locator(".kana-match-count");
+      const characters = board.locator('.kana-match-column[aria-label="Знаки"]');
+      const readings = board.locator('.kana-match-column[aria-label="Чтения"]');
+      const firstCharacter = characters.getByRole("button", { name: "あ", exact: true });
+      const firstReading = readings.getByRole("button").first();
+      await expect(count).toHaveText("0 / 3");
+      await expect(firstCharacter).toBeFocused();
+      const initialCharacter = await firstCharacter.boundingBox();
+      const initialReading = await firstReading.boundingBox();
+      expect(initialCharacter?.y).toBe(initialReading?.y);
+      expect(initialCharacter?.height).toBe(initialReading?.height);
+      await page.keyboard.press("Enter");
+      await expect(firstReading).toBeFocused();
+      expect(await firstReading.innerText()).not.toBe("a");
+      await page.keyboard.press("Enter");
+      await expect(board.getByText("Проверяю пару", { exact: true })).toBeVisible();
+      await expect(count).toHaveText("0 / 3");
+      await expect(firstCharacter).toBeDisabled();
+      await page.keyboard.press("Enter");
+      expect(writes).toBe(1);
+      release();
+      await expect(board.getByText("Не совпало: あ — a.", { exact: true })).toBeVisible();
+      await expect(firstReading).toBeFocused();
+
+      const correct = readings.getByRole("button", { name: "a", exact: true });
+      await correct.press("Enter");
+      await expect(count).toHaveText("1 / 3");
+      await expect(firstCharacter).toBeDisabled();
+      expect(await firstCharacter.boundingBox()).toEqual(initialCharacter);
+      const next = characters.getByRole("button", { name: "い", exact: true });
+      await expect(next).toBeFocused();
+      for (const [index, [character, reading]] of [
+        ["い", "i"],
+        ["う", "u"],
+      ].entries()) {
+        await characters.getByRole("button", { name: character, exact: true }).press("Enter");
+        await readings.getByRole("button", { name: reading, exact: true }).press("Enter");
+        await expect(count).toHaveText(`${index + 2} / 3`);
+      }
+      await expect(board.getByRole("button", { name: "Следующий", exact: true })).toBeFocused();
+      expect(writes).toBe(4);
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate((value) => {
+          document.documentElement.dataset.interfaceTheme = value;
+        }, theme);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+          true,
+        );
+      }
+    } finally {
+      release();
+    }
+  });
+
   test("filters finder availability and shows only matching preview symbols", async ({ page }) => {
     await signIn(page);
     await mockKanaApi(page);

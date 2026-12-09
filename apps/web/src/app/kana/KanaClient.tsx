@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, Volume2 } from "lucide-react";
+import { BookOpen, Check, LoaderCircle, Volume2 } from "lucide-react";
 import { ViewTabs } from "../../components/ViewTabs";
 import { SectionDisclosure } from "../../components/SectionDisclosure";
 import { KanaContentSummary } from "../../components/KanaContentSummary";
@@ -1046,44 +1046,67 @@ function KanaMatchingExercise({
   const [items] = useState(() => initialItems);
   const [selectedCharacter, setSelectedCharacter] = useState<string | null>(null);
   const [matchedCharacters, setMatchedCharacters] = useState<readonly string[]>([]);
-  const [message, setMessage] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    readonly kind: "correct" | "wrong";
+    readonly message: string;
+  } | null>(null);
   const [pairPending, setPairPending] = useState(false);
   const pairLock = useRef(false);
   const completeRef = useRef<HTMLButtonElement>(null);
+  const firstReadingRef = useRef<HTMLButtonElement>(null);
+  const lastReadingRef = useRef<HTMLButtonElement>(null);
   const readings = items.length < 2 ? [...items] : [...items.slice(1), items[0]!];
   const complete = items.length > 0 && matchedCharacters.length === items.length;
+  const pending = submitting || pairPending;
   const firstUnmatchedIndex = items.findIndex(
+    (item) => !matchedCharacters.includes(item.character),
+  );
+  const firstReadingIndex = readings.findIndex(
     (item) => !matchedCharacters.includes(item.character),
   );
 
   useEffect(() => {
+    if (pending) return;
     if (complete) {
-      completeRef.current?.focus();
+      completeRef.current?.focus({ preventScroll: true });
+    } else if (selectedCharacter !== null) {
+      const lastReading = lastReadingRef.current;
+      (lastReading !== null && !lastReading.disabled
+        ? lastReading
+        : firstReadingRef.current
+      )?.focus({ preventScroll: true });
     } else if (matchedCharacters.length > 0) {
-      choiceRef.current?.focus();
+      choiceRef.current?.focus({ preventScroll: true });
     }
-  }, [choiceRef, complete, matchedCharacters]);
+  }, [choiceRef, complete, matchedCharacters, pending, selectedCharacter]);
 
-  async function handleReading(romaji: string): Promise<void> {
+  async function handleReading(romaji: string, button: HTMLButtonElement): Promise<void> {
     if (selectedCharacter === null || submitting || pairLock.current || complete) {
       return;
     }
     const submittedCharacter = selectedCharacter;
     pairLock.current = true;
+    lastReadingRef.current = button;
     setPairPending(true);
     try {
       const result = await onAnswer(submittedCharacter, romaji);
       if (result === null) return;
       if (!result.correct) {
-        setMessage(`Не совпало: ${submittedCharacter} — ${result.expectedRomaji}.`);
+        setFeedback({
+          kind: "wrong",
+          message: `Не совпало: ${submittedCharacter} — ${result.expectedRomaji}.`,
+        });
         return;
       }
       const nextMatched = [...matchedCharacters, submittedCharacter];
       setMatchedCharacters(nextMatched);
       setSelectedCharacter(null);
-      setMessage(nextMatched.length === items.length ? "Все пары собраны" : "Пара верна");
+      setFeedback({
+        kind: "correct",
+        message: nextMatched.length === items.length ? "Все пары собраны" : "Пара верна",
+      });
     } catch {
-      setMessage("Ответ не подтверждён. Повторите попытку.");
+      setFeedback({ kind: "wrong", message: "Ответ не подтверждён. Повторите попытку." });
     } finally {
       pairLock.current = false;
       setPairPending(false);
@@ -1092,9 +1115,15 @@ function KanaMatchingExercise({
 
   return (
     <div className="kana-matching">
-      <span className="eyebrow">Сопоставление</span>
+      <header className="kana-match-heading">
+        <h3>Сопоставление</h3>
+        <span className="kana-match-count">
+          {matchedCharacters.length} / {items.length}
+        </span>
+      </header>
       <div className="kana-match-board">
         <div aria-label="Знаки" className="kana-match-column">
+          <span className="kana-match-column-label">Знаки</span>
           {items.map((choice, index) => {
             const matched = matchedCharacters.includes(choice.character);
 
@@ -1102,49 +1131,66 @@ function KanaMatchingExercise({
               <button
                 aria-pressed={selectedCharacter === choice.character}
                 className={matched ? "is-matched" : ""}
-                disabled={matched || submitting || pairPending || complete}
+                disabled={matched || pending || complete}
                 key={choice.character}
                 lang="ja"
                 onClick={() => {
+                  lastReadingRef.current = null;
                   setSelectedCharacter(choice.character);
-                  setMessage(null);
+                  setFeedback(null);
                 }}
                 ref={index === firstUnmatchedIndex ? choiceRef : undefined}
                 type="button"
               >
-                {choice.character}
+                <span>{choice.character}</span>
+                {matched ? <Check size={16} aria-hidden="true" /> : null}
               </button>
             );
           })}
         </div>
         <div aria-label="Чтения" className="kana-match-column">
-          {readings.map((choice) => {
+          <span className="kana-match-column-label">Чтения</span>
+          {readings.map((choice, index) => {
             const matched = matchedCharacters.includes(choice.character);
 
             return (
               <button
                 className={matched ? "is-matched" : ""}
-                disabled={
-                  selectedCharacter === null || matched || submitting || pairPending || complete
-                }
+                disabled={selectedCharacter === null || matched || pending || complete}
                 key={choice.romaji}
-                onClick={() => void handleReading(choice.romaji)}
+                onClick={(event) => void handleReading(choice.romaji, event.currentTarget)}
+                ref={index === firstReadingIndex ? firstReadingRef : undefined}
                 type="button"
               >
-                {choice.romaji}
+                <span>{choice.romaji}</span>
+                {matched ? <Check size={16} aria-hidden="true" /> : null}
               </button>
             );
           })}
         </div>
       </div>
-      <div aria-live="polite" className="kana-match-status">
-        {message ?? "Выберите знак"}
+      <div className="kana-match-footer">
+        <div
+          aria-live="polite"
+          className="kana-match-status"
+          data-result={pending ? undefined : feedback?.kind}
+        >
+          {pending ? (
+            <LoaderCircle size={16} className="connection-pending" aria-hidden="true" />
+          ) : null}
+          <span>
+            {pending
+              ? "Проверяю пару"
+              : (feedback?.message ??
+                (selectedCharacter === null ? "Выберите знак" : "Выберите чтение"))}
+          </span>
+        </div>
+        {complete ? (
+          <button className="primary-action" onClick={onNext} ref={completeRef} type="button">
+            Следующий
+          </button>
+        ) : null}
       </div>
-      {complete ? (
-        <button className="secondary-action" onClick={onNext} ref={completeRef} type="button">
-          Следующий
-        </button>
-      ) : null}
     </div>
   );
 }
