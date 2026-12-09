@@ -150,9 +150,38 @@ describe("Russian meaning normalization", () => {
     expect(isMeaningAccepted({ answer: "елка", acceptedAnswers: ["ёлка"] })).toBe(true);
   });
 
-  it("splits comma and semicolon separated meaning lists", () => {
+  it("can split the learner's alternatives without splitting global meaning labels", () => {
     expect(splitRussianMeaningList("дом, жилище; хата")).toEqual(["дом", "жилище", "хата"]);
-    expect(isMeaningAccepted({ answer: "жилище", acceptedAnswers: ["дом, жилище"] })).toBe(true);
+    expect(isMeaningAccepted({ answer: "дом, жилище", acceptedAnswers: ["жилище"] })).toBe(true);
+    expect(isMeaningAccepted({ answer: "жилище", acceptedAnswers: ["дом, жилище"] })).toBe(false);
+    expect(isMeaningAccepted({ answer: "дом, жилище", acceptedAnswers: ["дом, жилище"] })).toBe(
+      true,
+    );
+  });
+
+  it.each([
+    ["больше, чем остальные", ["больше", "чем остальные", "больше, чем вчера"]],
+    ["clothing, food, and shelter", ["clothing", "food", "and shelter"]],
+  ])("preserves a curated phrase as one answer: %s", (label, fragments) => {
+    const check = (answer: string) =>
+      validateAnswer({ answerKind: "meaning", answer, acceptedAnswers: [label] });
+    expect(check(label)).toMatchObject({ result: "correct" });
+    expect(check(label.replaceAll(",", ""))).toMatchObject({ result: "correct" });
+    expect(check(`unused alternative; ${label}`)).toMatchObject({ result: "correct" });
+    for (const fragment of fragments) {
+      expect(check(fragment)).toMatchObject({ result: "wrong" });
+    }
+  });
+
+  it("still rejects a blocked alternative when a valid phrase is present", () => {
+    expect(
+      validateAnswer({
+        answerKind: "meaning",
+        answer: "больше, чем остальные; меньше",
+        acceptedAnswers: ["больше, чем остальные"],
+        blockedAnswers: ["меньше"],
+      }),
+    ).toMatchObject({ result: "blocked" });
   });
 
   it("accepts global synonyms", () => {

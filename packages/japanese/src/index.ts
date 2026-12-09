@@ -78,7 +78,8 @@ const DEFAULT_TYPO_TOLERANCE = {
   requireSameFirstCharacter: true,
 } as const satisfies ConservativeTypoOptions;
 
-const RUSSIAN_LIST_SEPARATOR_PATTERN = /[,;|/]+/u;
+const RUSSIAN_LIST_SEPARATOR_PATTERN = /[,;|/]+/gu;
+const MEANING_GROUP_SEPARATOR_PATTERN = /[;|/]+/u;
 const RUSSIAN_PUNCTUATION_PATTERN = /[!"#$%&'()*+\-.:<=>?@[\\\]^_`{}~«»„“”‘’…№]+/gu;
 const WHITESPACE_PATTERN = /\s+/gu;
 
@@ -256,8 +257,14 @@ function validateReadingAnswer(input: AnswerValidationInput): AnswerValidationRe
 }
 
 function validateMeaningAnswer(input: AnswerValidationInput): AnswerValidationResult {
-  const normalizedCandidates = splitRussianMeaningList(input.answer);
   const normalizedAnswer = normalizeRussianMeaning(input.answer);
+  const normalizedCandidates = [
+    ...new Set([
+      normalizedAnswer,
+      ...input.answer.split(MEANING_GROUP_SEPARATOR_PATTERN).map(normalizeRussianMeaning),
+      ...splitRussianMeaningList(input.answer),
+    ]),
+  ].filter(Boolean);
   const blockedAnswers = buildMeaningBlockedAnswers(input.blockedAnswers ?? []);
   const blockedAnswer = blockedAnswers.find((blocked) =>
     normalizedCandidates.includes(blocked.normalized),
@@ -267,9 +274,15 @@ function validateMeaningAnswer(input: AnswerValidationInput): AnswerValidationRe
     return blockedResult("meaning", normalizedAnswer, blockedAnswer.raw);
   }
 
-  const globalAnswers = expandMeaningAnswers(input.acceptedAnswers, "global");
-  const exactOnly = expandMeaningAnswers(input.exactOnlyMeaningAnswers ?? [], "global");
-  const userAnswers = expandMeaningAnswers(input.userAcceptedAnswers ?? [], "user");
+  const globalAnswers = normalizeCuratedMeaningLabels(input.acceptedAnswers);
+  const exactOnly = normalizeCuratedMeaningLabels(input.exactOnlyMeaningAnswers ?? []);
+  const userAnswers = (input.userAcceptedAnswers ?? []).flatMap((raw) =>
+    splitRussianMeaningList(raw).map((normalized) => ({
+      raw,
+      normalized,
+      source: "user" as const,
+    })),
+  );
   const exactMatch = [...globalAnswers, ...exactOnly, ...userAnswers].find((accepted) =>
     normalizedCandidates.includes(accepted.normalized),
   );
@@ -333,17 +346,11 @@ function buildMeaningBlockedAnswers(answers: readonly string[]): NormalizedBlock
   );
 }
 
-function expandMeaningAnswers(
-  answers: readonly string[],
-  source: AnswerMatchSource,
-): NormalizedAnswerCandidate[] {
-  return answers.flatMap((answer) =>
-    splitRussianMeaningList(answer).map((normalized) => ({
-      raw: answer,
-      normalized,
-      source,
-    })),
-  );
+function normalizeCuratedMeaningLabels(answers: readonly string[]): NormalizedAnswerCandidate[] {
+  // Each persisted label is a single answer, including commas inside phrases.
+  return answers
+    .map((raw) => ({ raw, normalized: normalizeRussianMeaning(raw), source: "global" as const }))
+    .filter(({ normalized }) => normalized.length > 0);
 }
 
 function findTypoMatch(

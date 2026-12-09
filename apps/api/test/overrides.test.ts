@@ -316,6 +316,20 @@ describe("OverridesService", () => {
     await expect(check("single units")).resolves.toMatchObject({ result: "wrong" });
   });
 
+  it("does not accept an isolated fragment of a stored translation", async () => {
+    const { service } = createHarness();
+    const check = (answer: string) =>
+      service.validateAnswerForUser({
+        userId: "owner",
+        cardId: "card-phrase",
+        answerKind: "meaning",
+        answer,
+      });
+    await expect(check("больше, чем остальные")).resolves.toMatchObject({ result: "correct" });
+    await expect(check("больше")).resolves.toMatchObject({ result: "wrong" });
+    await expect(check("больше, чем вчера")).resolves.toMatchObject({ result: "wrong" });
+  });
+
   it("diagnoses a real kanji reading that is not accepted by this card", async () => {
     const { repository, service } = createHarness();
 
@@ -434,6 +448,15 @@ class InMemoryOverridesRepository extends OverridesRepository {
         acceptedAnswers: ["one"],
         exactOnlyMeaningAnswers: ["single unit"],
         blockedAnswers: ["line"],
+      },
+    ],
+    [
+      "card-phrase",
+      {
+        cardId: "card-phrase",
+        answerKind: "meaning",
+        acceptedAnswers: ["больше, чем остальные", "сильнее других"],
+        blockedAnswers: [],
       },
     ],
     [
