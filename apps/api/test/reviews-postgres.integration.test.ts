@@ -35,6 +35,7 @@ import { PrismaService } from "../src/database/prisma.service";
 import { PrismaItemsRepository } from "../src/items/items.repository";
 import { PrismaCoursesRepository } from "../src/courses/courses.repository";
 import { CoursesService } from "../src/courses/courses.service";
+import { readDashboardCourseCatalog } from "../src/dashboard/dashboard-course-catalog";
 import { PrismaLessonsRepository } from "../src/lessons/lessons.repository";
 import { PrismaReviewsRepository } from "../src/reviews/reviews.repository";
 import { createScheduledReviewState } from "../src/reviews/review-session-state";
@@ -702,6 +703,112 @@ describe.skipIf(databaseUrl === null)("PrismaReviewsRepository on PostgreSQL 18"
       expect(await readState(fixture)).toEqual(fixture.state);
       expect(await answers(fixture)).toEqual([]);
     });
+  });
+
+  it("reads only published dashboard placements and preserves cards, prerequisites and empty levels", async () => {
+    await withFixture(async (base) =>
+      withWordExamplesFixture(base, 3, async (fixture) => {
+        const [word, draft, cardFree] = fixture.items.map(({ id }) => id);
+        const course = await control.db.course.findUniqueOrThrow({
+          where: { slug: fixture.courseSlug },
+          select: { id: true, levels: { select: { id: true } } },
+        });
+        const level = course.levels[0]!;
+        const meaning = await control.db.learningCard.findFirstOrThrow({
+          where: { learningItemId: word! },
+        });
+        const reading = await control.db.learningCard.create({
+          data: {
+            learningItemId: word!,
+            cardType: "REVIEW",
+            promptType: "READING",
+            answerType: "READING",
+            locale: "ru-RU",
+            sortOrder: -1,
+          },
+        });
+        const listening = await control.db.learningCard.create({
+          data: {
+            learningItemId: word!,
+            cardType: "REVIEW",
+            promptType: "LISTENING",
+            answerType: "READING",
+            locale: "ru-RU",
+            sortOrder: 1,
+          },
+        });
+        const empty = await control.db.courseLevel.create({
+          data: { courseId: course.id, levelNumber: 2, titleRu: "Empty level" },
+        });
+        await control.db.learningItem.update({
+          where: { id: draft! },
+          data: { status: "DRAFT" },
+        });
+        await control.db.learningCard.deleteMany({ where: { learningItemId: cardFree! } });
+        await control.db.dependency.createMany({
+          data: [
+            {
+              learningItemId: word!,
+              prerequisiteItemId: base.itemId,
+              dependencyType: "PREREQUISITE",
+            },
+            {
+              learningItemId: word!,
+              prerequisiteItemId: cardFree!,
+              dependencyType: "PREREQUISITE",
+              requiredStage: 5,
+            },
+            {
+              learningItemId: word!,
+              prerequisiteItemId: base.itemId,
+              dependencyType: "COMPONENT_OF",
+            },
+          ],
+        });
+        const catalog = await readDashboardCourseCatalog(control.db, course.id);
+        expect(catalog?.levels.map(({ id, items }) => ({ id, items }))).toEqual([
+          {
+            id: level.id,
+            items: [
+              { id: word, itemType: "word", cardIds: [reading.id, meaning.id, listening.id] },
+              { id: cardFree, itemType: "word", cardIds: [] },
+            ],
+          },
+          { id: empty.id, items: [] },
+        ]);
+        expect(catalog?.lessonItems).toEqual([
+          {
+            id: word,
+            cardIds: expect.arrayContaining([reading.id, meaning.id]),
+            sortOrder: 1,
+            courseId: course.id,
+            courseLevelNumber: 1,
+            dependencies: [
+              { prerequisiteItemId: base.itemId, requiredStage: 1 },
+              { prerequisiteItemId: cardFree, requiredStage: 5 },
+            ].sort((a, b) => a.prerequisiteItemId!.localeCompare(b.prerequisiteItemId!)),
+          },
+          {
+            id: cardFree,
+            cardIds: [],
+            sortOrder: 3,
+            courseId: course.id,
+            courseLevelNumber: 1,
+            dependencies: [],
+          },
+        ]);
+        expect(catalog?.lessonItems[0]?.cardIds).toHaveLength(2);
+        expect(catalog?.externalPrerequisiteCardIds.get(base.itemId)).toHaveLength(3);
+        expect(catalog?.externalPrerequisiteCardIds.get(base.itemId)).toEqual(
+          expect.arrayContaining([...base.cardIds]),
+        );
+        await control.db.course.update({
+          where: { id: course.id },
+          data: { status: "DRAFT" },
+        });
+        expect(await readDashboardCourseCatalog(control.db, course.id)).toBeNull();
+      }),
+    );
   });
 
   it("opens only the first unstarted course level and retains earlier prerequisite cards", async () => {

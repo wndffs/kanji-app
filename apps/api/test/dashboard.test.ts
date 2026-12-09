@@ -52,29 +52,19 @@ describe("PrismaDashboardRepository", () => {
     const findFirst = vi.fn().mockResolvedValue({
       id: "course-main",
       titleRu: "Main",
-      levels: [
-        {
-          id: "level",
-          levelNumber: 4,
-          passPolicyJson: null,
-          items: [
-            {
-              sortOrder: 2,
-              learningItem: {
-                id: "item",
-                kind: "KANJI",
-                dependencies: [{ prerequisiteItemId: "prereq", requiredStage: null }],
-                cards: [
-                  { id: "done", promptType: "MEANING" },
-                  { id: "new", promptType: "READING" },
-                  { id: "unavailable-audio", promptType: "LISTENING" },
-                ],
-              },
-            },
-          ],
-        },
-      ],
+      levels: [{ id: "level", levelNumber: 4, passPolicyJson: null }],
     });
+    const $queryRaw = vi.fn().mockResolvedValue([
+      {
+        levelId: "level",
+        itemId: "item",
+        kind: "KANJI",
+        sortOrder: 2,
+        cardIds: ["done", "new", "unavailable-audio"],
+        hasListening: true,
+        dependencies: [{ prerequisiteItemId: "prereq", requiredStage: 1 }],
+      },
+    ]);
     const findStates = vi.fn().mockResolvedValue([
       {
         stageIndex: 9,
@@ -96,6 +86,7 @@ describe("PrismaDashboardRepository", () => {
         userCourseLevelCompletion: { findMany: findCompletions },
         userUnlockEvent: { findFirst: vi.fn().mockResolvedValue(null) },
         learningCard: { findMany: loadCards },
+        $queryRaw,
       },
     } as never);
 
@@ -151,23 +142,11 @@ describe("PrismaDashboardRepository", () => {
       where: { id: "course-main", status: "PUBLISHED" },
       select: {
         levels: {
-          select: {
-            items: {
-              where: { learningItem: { status: "PUBLISHED" } },
-              select: {
-                learningItem: {
-                  select: {
-                    kind: true,
-                    dependencies: { where: { dependencyType: "PREREQUISITE" } },
-                    cards: { select: { id: true, promptType: true } },
-                  },
-                },
-              },
-            },
-          },
+          select: { id: true, levelNumber: true, passPolicyJson: true },
         },
       },
     });
+    expect($queryRaw).toHaveBeenCalledExactlyOnceWith(expect.anything(), "course-main");
   });
 
   it("loads every unlock from the latest persisted review session for the current course", async () => {

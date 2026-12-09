@@ -31,6 +31,16 @@ export type DashboardCourseCatalog = {
 const CATALOG_TTL_MS = 120_000;
 const MAX_CACHED_COURSES = 3;
 
+type PublishedSlot = {
+  readonly levelId: string;
+  readonly itemId: string;
+  readonly kind: string;
+  readonly sortOrder: number;
+  readonly cardIds: string[];
+  readonly hasListening: boolean;
+  readonly dependencies: DashboardLessonItemRecord["dependencies"];
+};
+
 export class DashboardCourseCatalogCache {
   private readonly entries = new Map<
     string,
@@ -76,7 +86,7 @@ export class DashboardCourseCatalogCache {
 }
 
 export async function readDashboardCourseCatalog(
-  db: Pick<Prisma.TransactionClient, "course" | "learningCard">,
+  db: Pick<Prisma.TransactionClient, "course" | "learningCard" | "$queryRaw">,
   courseId: string,
 ): Promise<DashboardCourseCatalog | null> {
   const course = await db.course.findFirst({
@@ -90,33 +100,58 @@ export async function readDashboardCourseCatalog(
           id: true,
           levelNumber: true,
           passPolicyJson: true,
-          items: {
-            where: { learningItem: { status: "PUBLISHED" } },
-            orderBy: { sortOrder: "asc" },
-            select: {
-              sortOrder: true,
-              learningItem: {
-                select: {
-                  id: true,
-                  kind: true,
-                  dependencies: {
-                    where: { dependencyType: "PREREQUISITE" },
-                    select: { prerequisiteItemId: true, requiredStage: true },
-                    orderBy: { prerequisiteItemId: "asc" },
-                  },
-                  cards: {
-                    select: { id: true, promptType: true },
-                    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-                  },
-                },
-              },
-            },
-          },
         },
       },
     },
   });
   if (course === null) return null;
+
+  // Aggregate each one-to-many relation separately so cards and prerequisites never multiply rows.
+  const slots = await db.$queryRaw<PublishedSlot[]>`
+    WITH slots AS MATERIALIZED (
+      SELECT level.id AS "levelId", placement."sortOrder",
+             item.id AS "itemId", item.kind::text AS kind
+      FROM "Course" course
+      JOIN "CourseLevel" level ON level."courseId" = course.id
+      JOIN "CourseLevelItem" placement ON placement."courseLevelId" = level.id
+      JOIN "LearningItem" item ON item.id = placement."learningItemId"
+      WHERE course.id = ${courseId}::uuid AND course.status = 'PUBLISHED'
+        AND item.status = 'PUBLISHED'
+    ), items AS MATERIALIZED (
+      SELECT DISTINCT "itemId" FROM slots
+    ), cards AS (
+      SELECT card."learningItemId",
+             array_agg(card.id ORDER BY card."sortOrder", card.id) AS ids,
+             bool_or(card."promptType" = 'LISTENING') AS "hasListening"
+      FROM "LearningCard" card
+      JOIN items ON items."itemId" = card."learningItemId"
+      GROUP BY card."learningItemId"
+    ), prerequisites AS (
+      SELECT dep."learningItemId",
+             jsonb_agg(jsonb_build_object(
+               'prerequisiteItemId', dep."prerequisiteItemId",
+               'requiredStage', COALESCE(dep."requiredStage", 1)
+             ) ORDER BY dep."prerequisiteItemId") AS dependencies
+      FROM "Dependency" dep
+      JOIN items ON items."itemId" = dep."learningItemId"
+      WHERE dep."dependencyType" = 'PREREQUISITE'
+      GROUP BY dep."learningItemId"
+    )
+    SELECT slots.*,
+           COALESCE(cards.ids, ARRAY[]::uuid[]) AS "cardIds",
+           COALESCE(cards."hasListening", false) AS "hasListening",
+           COALESCE(prerequisites.dependencies, '[]'::jsonb) AS dependencies
+    FROM slots
+    LEFT JOIN cards ON cards."learningItemId" = slots."itemId"
+    LEFT JOIN prerequisites ON prerequisites."learningItemId" = slots."itemId"
+    ORDER BY slots."levelId", slots."sortOrder"
+  `;
+  const slotsByLevel = new Map<string, PublishedSlot[]>();
+  for (const slot of slots) {
+    const levelSlots = slotsByLevel.get(slot.levelId) ?? [];
+    levelSlots.push(slot);
+    slotsByLevel.set(slot.levelId, levelSlots);
+  }
 
   const lessonItems: DashboardLessonItemRecord[] = [];
   const listeningItemIds = new Set<string>();
@@ -124,22 +159,20 @@ export async function readDashboardCourseCatalog(
     id: level.id,
     levelNumber: level.levelNumber,
     passPolicy: parseCourseLevelPassPolicy(level.passPolicyJson),
-    items: level.items.map(({ learningItem: { id, kind, cards, dependencies }, sortOrder }) => {
-      const cardIds = cards.map((card) => card.id);
-      if (cards.some((card) => card.promptType === "LISTENING")) listeningItemIds.add(id);
-      lessonItems.push({
-        id,
-        cardIds,
-        sortOrder,
-        courseId,
-        courseLevelNumber: level.levelNumber,
-        dependencies: dependencies.map(({ prerequisiteItemId, requiredStage }) => ({
-          prerequisiteItemId,
-          requiredStage: requiredStage ?? 1,
-        })),
-      });
-      return { id, itemType: toItemKind(kind), cardIds };
-    }),
+    items: (slotsByLevel.get(level.id) ?? []).map(
+      ({ itemId: id, kind, cardIds, hasListening, dependencies, sortOrder }) => {
+        if (hasListening) listeningItemIds.add(id);
+        lessonItems.push({
+          id,
+          cardIds,
+          sortOrder,
+          courseId,
+          courseLevelNumber: level.levelNumber,
+          dependencies,
+        });
+        return { id, itemType: toItemKind(kind), cardIds };
+      },
+    ),
   }));
   const courseItemIds = new Set(lessonItems.map(({ id }) => id));
   const externalIds = new Set<string>();

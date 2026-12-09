@@ -92,25 +92,19 @@ it("shares only a published course graph while every progress and membership rea
   const findFirst = vi.fn().mockResolvedValue({
     id: "shared-course",
     titleRu: "Курс",
-    levels: [
-      {
-        id: "level",
-        levelNumber: 1,
-        passPolicyJson: null,
-        items: [
-          {
-            sortOrder: 1,
-            learningItem: {
-              id: "item",
-              kind: "KANJI",
-              cards: [{ id: "card", promptType: "MEANING" }],
-              dependencies: [],
-            },
-          },
-        ],
-      },
-    ],
+    levels: [{ id: "level", levelNumber: 1, passPolicyJson: null }],
   });
+  const $queryRaw = vi.fn().mockResolvedValue([
+    {
+      levelId: "level",
+      itemId: "item",
+      kind: "KANJI",
+      sortOrder: 1,
+      cardIds: ["card"],
+      dependencies: [],
+      hasListening: false,
+    },
+  ]);
   let active = true;
   const memberships = vi.fn(async () =>
     active
@@ -131,6 +125,7 @@ it("shares only a published course graph while every progress and membership rea
       userCourseLevelCompletion: { findMany: completions },
       userUnlockEvent: { findFirst: vi.fn().mockResolvedValue(null) },
       course: { findFirst },
+      $queryRaw,
     },
   } as never);
   const [a, b] = await Promise.all([
@@ -156,6 +151,8 @@ it("shares only a published course graph while every progress and membership rea
   active = false;
   expect((await repository.loadCourseData("a")).currentCourse).toBeNull();
   expect(findFirst).toHaveBeenCalledTimes(1);
+  expect($queryRaw).toHaveBeenCalledTimes(1);
+  expect($queryRaw.mock.calls[0]?.[1]).toBe("shared-course");
   expect(memberships).toHaveBeenCalledTimes(4);
   expect(states).toHaveBeenCalledTimes(4);
   expect(completions).toHaveBeenCalledTimes(3);
