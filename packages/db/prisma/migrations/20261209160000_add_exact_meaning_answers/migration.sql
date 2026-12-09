@@ -1,0 +1,1 @@
+ALTER TABLE "LearningAnswer" ADD COLUMN "exactOnly" BOOLEAN NOT NULL DEFAULT false;
