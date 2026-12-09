@@ -1,0 +1,63 @@
+import { normalizeJapaneseReading } from "@kanji-srs/japanese";
+
+import { buildMainCourseWordBatches } from "./main-course-word-content";
+import type { CourseEditorialEntry } from "./starter-lesson-editorial";
+
+export type MainCourseWordEditorialEntry = CourseEditorialEntry & {
+  readonly itemKey: `word:${string}:${string}`;
+  readonly expression: string;
+  readonly reading: string;
+};
+
+function wordKey(expression: string, reading: string): MainCourseWordEditorialEntry["itemKey"] {
+  return `word:${expression}:${reading}`;
+}
+
+export function wordNotes(
+  expression: string,
+  reading: string,
+  meaningRu: string,
+  meaningEn: string,
+  readingRu: string,
+  readingEn: string,
+): MainCourseWordEditorialEntry {
+  return {
+    itemKey: wordKey(expression, reading),
+    expression,
+    reading,
+    hints: { MEANING: { ru: meaningRu, en: meaningEn }, READING: { ru: readingRu, en: readingEn } },
+  };
+}
+
+export function registeredMainWordEditorialSlots(entries: readonly MainCourseWordEditorialEntry[]) {
+  const keys = new Set(entries.map(({ itemKey }) => itemKey));
+  if (
+    keys.size !== entries.length ||
+    entries.some(({ itemKey, expression, reading }) => itemKey !== wordKey(expression, reading))
+  ) {
+    throw new Error("Duplicate or mismatched word editorial key.");
+  }
+  const matches = buildMainCourseWordBatches().flatMap((batch) =>
+    batch.words.flatMap((word) => {
+      const { expression, reading, sortOrder } = word;
+      const key = wordKey(expression, reading);
+      if (!keys.has(key) || batch.courseSlug !== "japanese-ru-n2") return [];
+      return [
+        [
+          key,
+          {
+            levelNumber: batch.levelNumber,
+            sortOrder,
+            target: { kind: "WORD" as const, expression, reading },
+            reading: normalizeJapaneseReading(reading),
+          },
+        ] as const,
+      ];
+    }),
+  );
+  const slots = new Map(matches);
+  if (matches.length !== keys.size || slots.size !== keys.size) {
+    throw new Error("Word editorial does not match exactly one registered course slot per entry.");
+  }
+  return slots;
+}

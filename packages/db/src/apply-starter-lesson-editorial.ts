@@ -3,6 +3,8 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 
 import { buildStarterCourseSeed, type StarterCourseSeedTarget } from "./course-seed";
 import { CURATION_SOURCE_NAMES } from "./curation-source-names";
+import { EARLY_WORD_EDITORIAL_RELEASES } from "./main-course-early-word-editorial";
+import { registeredMainWordEditorialSlots } from "./main-course-word-editorial-entry";
 import {
   MAIN_COURSE_MEANING_GUARD_EDITORIAL,
   planPublishedMeaningBlocks,
@@ -106,6 +108,9 @@ type EditorialRelease = {
 };
 
 const batchVersions = {
+  "words-level-three-four": EARLY_WORD_EDITORIAL_RELEASES["words-level-three-four"].version,
+  "words-level-five-first": EARLY_WORD_EDITORIAL_RELEASES["words-level-five-first"].version,
+  "words-level-five-second": EARLY_WORD_EDITORIAL_RELEASES["words-level-five-second"].version,
   "main-course-meaning-guard": MAIN_COURSE_MEANING_GUARD_EDITORIAL.version,
   starter: STARTER_LESSON_EDITORIAL.version,
   foundation: FOUNDATION_KANJI_EDITORIAL.version,
@@ -964,6 +969,18 @@ export function applyMainCourseMeaningGuardEditorial(prisma: PrismaClient, mode:
     MAIN_COURSE_MEANING_GUARD_EDITORIAL,
     "packages/db/src/main-course-meaning-guard-editorial.ts",
   );
+}
+
+export function earlyWordEditorialApply(batch: keyof typeof EARLY_WORD_EDITORIAL_RELEASES) {
+  const content = EARLY_WORD_EDITORIAL_RELEASES[batch];
+  return (prisma: PrismaClient, mode: "plan" | "apply") =>
+    applyEditorial(prisma, mode, {
+      courseSlug: "japanese-ru-n2",
+      sourceName: CURATION_SOURCE_NAMES.word,
+      sourceFileName: "packages/db/src/main-course-early-word-editorial.ts",
+      content,
+      slots: registeredMainWordEditorialSlots(content.entries),
+    });
 }
 
 function applyRegisteredMainEditorial(

@@ -113,7 +113,8 @@ jobs:
         if: steps.editorial.outputs.batch != ''
         run: |
           npm exec -- vitest run packages/db/test/starter-lesson-editorial.test.ts \
-            packages/db/test/main-course-meaning-guard-editorial.test.ts --maxWorkers=1
+            packages/db/test/main-course-meaning-guard-editorial.test.ts \
+            packages/db/test/main-course-early-word-editorial.test.ts --maxWorkers=1
 
       - name: Verify staging database secret
         env:
