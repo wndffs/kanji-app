@@ -376,3 +376,55 @@ export const MAIN_COURSE_EXACT_WORD_MEANINGS_LEVELS_TWENTY_TWO_TWENTY_THREE = {
     word("勤め", "つとめ", ru("работа", "Employment or the work one is returning home from.")),
   ],
 } as const;
+
+export const MAIN_COURSE_EXACT_WORD_MEANINGS_LEVEL_TWENTY_FOUR = {
+  version: "words-level-twenty-four-exact-meanings-01",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    word(
+      "渡航",
+      "とこう",
+      ru("поездка за границу", "Travel to another country, including travel by sea."),
+      en("travel abroad", "Going overseas, not necessarily by ship."),
+    ),
+    word("治す", "なおす", ru("вылечить", "The completed action of curing the illness.")),
+    word(
+      "異国",
+      "いこく",
+      ru("иностранная страна", "A foreign country, referred to as a foreign land."),
+    ),
+    word("互いに", "たがいに", ru("друг другу", "The reciprocal action of helping each other.")),
+    word("船", "ふね", en("vessel", "A boat or ship, as in the journey to the island.")),
+    word(
+      "駅",
+      "えき",
+      ru("станция метро", "A station on an urban railway."),
+      en("subway station", "A station on an urban railway."),
+    ),
+    word("区", "く", ru("район", "The administrative district or ward in the example.")),
+    word(
+      "事典",
+      "じてん",
+      ru("энциклопедический словарь", "A reference arranged around subjects and concepts."),
+    ),
+    word("組合", "くみあい", ru("кооператив", "A cooperative, one of the selected associations.")),
+    word("住居", "じゅうきょ", ru("место жительства", "The dwelling or place where one lives.")),
+    word(
+      "的確",
+      "てきかく",
+      ru("уместный", "Well judged and suitable, as in apt advice."),
+      en("appropriate", "Well judged and suited to the circumstances."),
+    ),
+    word(
+      "聞こえる",
+      "きこえる",
+      ru("слышно", "Something is audible, as the birds in the example."),
+    ),
+    word(
+      "千切れる",
+      "ちぎれる",
+      ru("рваться", "To tear apart, said of the cord rather than the person pulling it."),
+      ru("порваться", "To snap apart, said of the cord itself."),
+    ),
+  ],
+} as const;

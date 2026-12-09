@@ -13,6 +13,7 @@ import {
   WORD_EDITORIAL_LEVELS_NINETEEN_TO_TWENTY,
   WORD_EDITORIAL_LEVELS_TEN_TO_FOURTEEN,
   WORD_EDITORIAL_LEVELS_TWENTY_TWO_TO_TWENTY_THREE,
+  WORD_EDITORIAL_LEVEL_TWENTY_FOUR,
   WORD_EDITORIAL_LEVEL_TWENTY_ONE,
   WORD_EDITORIAL_RELEASES,
   isWordEditorialBatch,
@@ -123,6 +124,12 @@ it.each([
     lastLevel: 23,
     counts: [184],
     releases: [WORD_EDITORIAL_LEVELS_TWENTY_TWO_TO_TWENTY_THREE],
+  },
+  {
+    firstLevel: 24,
+    lastLevel: 24,
+    counts: [169],
+    releases: [WORD_EDITORIAL_LEVEL_TWENTY_FOUR],
   },
 ])(
   "releases levels $firstLevel–$lastLevel in exact, bilingual word selections",

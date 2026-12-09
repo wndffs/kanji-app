@@ -2,6 +2,7 @@ import { EARLY_WORD_EDITORIAL_RELEASES } from "./main-course-early-word-editoria
 import {
   MAIN_COURSE_EXACT_WORD_MEANINGS,
   MAIN_COURSE_EXACT_WORD_MEANINGS_FOLLOWUP,
+  MAIN_COURSE_EXACT_WORD_MEANINGS_LEVEL_TWENTY_FOUR,
   MAIN_COURSE_EXACT_WORD_MEANINGS_LEVELS_TWENTY_TWO_TWENTY_THREE,
 } from "./main-course-exact-word-meanings";
 import { MAIN_COURSE_LEVEL_EIGHTEEN_FIRST_WORD_EDITORIAL } from "./main-course-level-eighteen-first-word-editorial";
@@ -21,6 +22,12 @@ import { MAIN_COURSE_LEVEL_SIX_WORD_EDITORIAL } from "./main-course-level-six-wo
 import { MAIN_COURSE_LEVEL_TEN_WORD_EDITORIAL } from "./main-course-level-ten-word-editorial";
 import { MAIN_COURSE_LEVEL_THIRTEEN_WORD_EDITORIAL } from "./main-course-level-thirteen-word-editorial";
 import { MAIN_COURSE_LEVEL_TWELVE_WORD_EDITORIAL } from "./main-course-level-twelve-word-editorial";
+import { MAIN_COURSE_LEVEL_TWENTY_FOUR_FIFTH_WORD_EDITORIAL } from "./main-course-level-twenty-four-fifth-word-editorial";
+import { MAIN_COURSE_LEVEL_TWENTY_FOUR_FIRST_WORD_EDITORIAL } from "./main-course-level-twenty-four-first-word-editorial";
+import { MAIN_COURSE_LEVEL_TWENTY_FOUR_FOURTH_WORD_EDITORIAL } from "./main-course-level-twenty-four-fourth-word-editorial";
+import { MAIN_COURSE_LEVEL_TWENTY_FOUR_SECOND_WORD_EDITORIAL } from "./main-course-level-twenty-four-second-word-editorial";
+import { MAIN_COURSE_LEVEL_TWENTY_FOUR_SIXTH_WORD_EDITORIAL } from "./main-course-level-twenty-four-sixth-word-editorial";
+import { MAIN_COURSE_LEVEL_TWENTY_FOUR_THIRD_WORD_EDITORIAL } from "./main-course-level-twenty-four-third-word-editorial";
 import { MAIN_COURSE_LEVEL_TWENTY_ONE_FIRST_WORD_EDITORIAL } from "./main-course-level-twenty-one-first-word-editorial";
 import { MAIN_COURSE_LEVEL_TWENTY_ONE_SECOND_WORD_EDITORIAL } from "./main-course-level-twenty-one-second-word-editorial";
 import { MAIN_COURSE_LEVEL_TWENTY_ONE_THIRD_WORD_EDITORIAL } from "./main-course-level-twenty-one-third-word-editorial";
@@ -34,10 +41,14 @@ import type { MainCourseWordEditorialEntry } from "./main-course-word-editorial-
 import { MAIN_COURSE_WORD_EXAMPLE_CORRECTIONS } from "./main-course-word-example-corrections";
 import {
   MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP,
+  MAIN_COURSE_WORD_MEANING_GUARD_FIFTH,
   MAIN_COURSE_WORD_MEANING_GUARD_FOURTH,
   MAIN_COURSE_WORD_MEANING_GUARD_THIRD,
 } from "./main-course-word-meaning-guard-editorial";
-import { MAIN_COURSE_WORD_READING_ALIASES } from "./main-course-word-reading-aliases";
+import {
+  MAIN_COURSE_WORD_READING_ALIASES,
+  MAIN_COURSE_WORD_READING_ALIASES_LEVELS_TWENTY_TWO_TWENTY_FOUR,
+} from "./main-course-word-reading-aliases";
 
 type WordEditorialContent = {
   readonly version: string;
@@ -152,6 +163,19 @@ export const WORD_EDITORIAL_LEVELS_TWENTY_TWO_TO_TWENTY_THREE = release(
   },
 );
 
+export const WORD_EDITORIAL_LEVEL_TWENTY_FOUR = release("main-course-word-editorial-releases", {
+  version: "words-level-twenty-four-editorial-01",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    ...MAIN_COURSE_LEVEL_TWENTY_FOUR_FIRST_WORD_EDITORIAL.entries,
+    ...MAIN_COURSE_LEVEL_TWENTY_FOUR_SECOND_WORD_EDITORIAL.entries,
+    ...MAIN_COURSE_LEVEL_TWENTY_FOUR_THIRD_WORD_EDITORIAL.entries,
+    ...MAIN_COURSE_LEVEL_TWENTY_FOUR_FOURTH_WORD_EDITORIAL.entries,
+    ...MAIN_COURSE_LEVEL_TWENTY_FOUR_FIFTH_WORD_EDITORIAL.entries,
+    ...MAIN_COURSE_LEVEL_TWENTY_FOUR_SIXTH_WORD_EDITORIAL.entries,
+  ],
+});
+
 export const WORD_EDITORIAL_RELEASES = {
   "words-level-three-four": release(
     "main-course-early-word-editorial",
@@ -171,6 +195,7 @@ export const WORD_EDITORIAL_RELEASES = {
   "words-levels-nineteen-twenty": WORD_EDITORIAL_LEVELS_NINETEEN_TO_TWENTY,
   "words-level-twenty-one": WORD_EDITORIAL_LEVEL_TWENTY_ONE,
   "words-levels-twenty-two-twenty-three": WORD_EDITORIAL_LEVELS_TWENTY_TWO_TO_TWENTY_THREE,
+  "words-level-twenty-four": WORD_EDITORIAL_LEVEL_TWENTY_FOUR,
   "words-level-six-ten-meaning-guard": release(
     "main-course-word-meaning-guard-editorial",
     MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP,
@@ -195,9 +220,21 @@ export const WORD_EDITORIAL_RELEASES = {
     "main-course-exact-word-meanings",
     MAIN_COURSE_EXACT_WORD_MEANINGS_LEVELS_TWENTY_TWO_TWENTY_THREE,
   ),
+  "words-level-twenty-four-meaning-guard": release(
+    "main-course-word-meaning-guard-editorial",
+    MAIN_COURSE_WORD_MEANING_GUARD_FIFTH,
+  ),
+  "words-level-twenty-four-exact-meanings": release(
+    "main-course-exact-word-meanings",
+    MAIN_COURSE_EXACT_WORD_MEANINGS_LEVEL_TWENTY_FOUR,
+  ),
   "words-levels-six-twenty-reading-aliases": release(
     "main-course-word-reading-aliases",
     MAIN_COURSE_WORD_READING_ALIASES,
+  ),
+  "words-levels-twenty-two-twenty-four-reading-aliases": release(
+    "main-course-word-reading-aliases",
+    MAIN_COURSE_WORD_READING_ALIASES_LEVELS_TWENTY_TWO_TWENTY_FOUR,
   ),
   "words-levels-six-twenty-example-corrections": release(
     "main-course-word-example-corrections",

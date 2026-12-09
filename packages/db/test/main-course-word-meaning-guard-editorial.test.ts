@@ -10,6 +10,7 @@ import {
 import { registeredMainWordEditorialSlots } from "../src/main-course-word-editorial-entry";
 import {
   MAIN_COURSE_WORD_MEANING_GUARD_EDITORIAL,
+  MAIN_COURSE_WORD_MEANING_GUARD_FIFTH,
   MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP,
   MAIN_COURSE_WORD_MEANING_GUARD_FOURTH,
   MAIN_COURSE_WORD_MEANING_GUARD_THIRD,
@@ -57,6 +58,12 @@ describe("reviewed vocabulary meaning guards", () => {
       materialCount: 8,
       blockCount: 11,
       ...MAIN_COURSE_WORD_MEANING_GUARD_FOURTH,
+    },
+    {
+      words: batches.filter(({ levelNumber }) => levelNumber === 24).flatMap(({ words }) => words),
+      materialCount: 3,
+      blockCount: 4,
+      ...MAIN_COURSE_WORD_MEANING_GUARD_FIFTH,
     },
   ])(
     "$version blocks only reproduced semantic errors",

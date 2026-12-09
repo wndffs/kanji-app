@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildMainCourseWordBatches } from "../src/main-course-word-content";
 import { registeredMainWordEditorialSlots } from "../src/main-course-word-editorial-entry";
-import { MAIN_COURSE_WORD_READING_ALIASES } from "../src/main-course-word-reading-aliases";
+import {
+  MAIN_COURSE_WORD_READING_ALIASES,
+  MAIN_COURSE_WORD_READING_ALIASES_LEVELS_TWENTY_TWO_TWENTY_FOUR,
+} from "../src/main-course-word-reading-aliases";
 import {
   planPublishedWordReadingAliases,
   planWordReadingAliases,
@@ -24,48 +27,53 @@ const target = { itemKey: "word:行く:いく", primaryReading: "いく", altern
 const primary = answer("いく", true);
 
 describe("same-sense editorial reading variants", () => {
-  it("adds the reviewed same-entry readings without replacing the course primary readout", () => {
-    const { entries } = MAIN_COURSE_WORD_READING_ALIASES;
-    const words = buildMainCourseWordBatches().flatMap(({ words }) => words);
-    expect(registeredMainWordEditorialSlots(entries).size).toBe(19);
-    let count = 0;
-    for (const entry of entries) {
-      const { readingAliases } = entry;
-      const word = words.find(
-        (w) => w.expression === entry.expression && w.reading === entry.reading,
-      );
-      if (!word || !readingAliases)
-        throw new Error(`Missing course word or variants: ${entry.itemKey}.`);
-      expect(word.jmdictEntryId).toBe(readingAliases.jmdictEntryId);
-      const current = [
-        answer(word.reading, true),
-        ...(word.acceptedReadings ?? []).map((s) => answer(s, false)),
-      ];
-      const target = {
-        itemKey: entry.itemKey,
-        primaryReading: current[0]!.normalizedText,
-        alternatives: readingAliases.alternatives,
-      };
-      const planned = planWordReadingAliases(target, current, []);
-      expect(planned, entry.itemKey).toHaveLength(readingAliases.alternatives.length);
-      count += planned.length;
-      const updated = [...current, ...planned.map((row) => ({ ...row, exactOnly: false }))];
-      expect(updated.filter(({ isPrimary }) => isPrimary).map(({ text }) => text)).toEqual([
-        word.reading,
-      ]);
-      for (const text of [entry.reading, ...readingAliases.alternatives]) {
-        expect(
-          validateAnswer({
-            answerKind: "reading",
-            answer: text,
-            acceptedAnswers: updated.map((row) => row.text),
-          }),
-        ).toMatchObject({ result: "correct" });
+  it.each([
+    { ...MAIN_COURSE_WORD_READING_ALIASES, materials: 19, aliases: 20 },
+    { ...MAIN_COURSE_WORD_READING_ALIASES_LEVELS_TWENTY_TWO_TWENTY_FOUR, materials: 6, aliases: 8 },
+  ])(
+    "$version adds variants without replacing the primary reading",
+    ({ entries, materials, aliases }) => {
+      const words = buildMainCourseWordBatches().flatMap(({ words }) => words);
+      expect(registeredMainWordEditorialSlots(entries).size).toBe(materials);
+      let count = 0;
+      for (const entry of entries) {
+        const { readingAliases } = entry;
+        const word = words.find(
+          (w) => w.expression === entry.expression && w.reading === entry.reading,
+        );
+        if (!word || !readingAliases)
+          throw new Error(`Missing course word or variants: ${entry.itemKey}.`);
+        expect(word.jmdictEntryId).toBe(readingAliases.jmdictEntryId);
+        const current = [
+          answer(word.reading, true),
+          ...(word.acceptedReadings ?? []).map((s) => answer(s, false)),
+        ];
+        const target = {
+          itemKey: entry.itemKey,
+          primaryReading: current[0]!.normalizedText,
+          alternatives: readingAliases.alternatives,
+        };
+        const planned = planWordReadingAliases(target, current, []);
+        expect(planned, entry.itemKey).toHaveLength(readingAliases.alternatives.length);
+        count += planned.length;
+        const updated = [...current, ...planned.map((row) => ({ ...row, exactOnly: false }))];
+        expect(updated.filter(({ isPrimary }) => isPrimary).map(({ text }) => text)).toEqual([
+          word.reading,
+        ]);
+        for (const text of [entry.reading, ...readingAliases.alternatives]) {
+          expect(
+            validateAnswer({
+              answerKind: "reading",
+              answer: text,
+              acceptedAnswers: updated.map((row) => row.text),
+            }),
+          ).toMatchObject({ result: "correct" });
+        }
+        expect(planWordReadingAliases(target, updated, [])).toEqual([]);
       }
-      expect(planWordReadingAliases(target, updated, [])).toEqual([]);
-    }
-    expect(count).toBe(20);
-  });
+      expect(count).toBe(aliases);
+    },
+  );
 
   it("fails closed on primary identity, invalid kana, duplicates and blocks", () => {
     expect(() => planWordReadingAliases(target, [answer("ゆく", true)], [])).toThrow(

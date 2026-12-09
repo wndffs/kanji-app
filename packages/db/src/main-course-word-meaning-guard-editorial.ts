@@ -225,3 +225,26 @@ export const MAIN_COURSE_WORD_MEANING_GUARD_FOURTH = {
     ),
   ],
 } as const;
+
+export const MAIN_COURSE_WORD_MEANING_GUARD_FIFTH = {
+  version: "main-course-word-meaning-guard-editorial-05",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    guard(
+      "定まる",
+      "さだまる",
+      en("to become unsettled", "Becoming unsettled is the opposite of becoming settled."),
+      en("to be mixed", "Being mixed does not mean that a plan is fixed."),
+    ),
+    guard(
+      "解ける",
+      "ほどける",
+      ru("развязывать", "The knot comes untied; the verb does not describe untying it."),
+    ),
+    guard(
+      "重なる",
+      "かさなる",
+      ru("накладывать друг на друга", "The plans or objects overlap; no one is stacking them."),
+    ),
+  ],
+} as const;

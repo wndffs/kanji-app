@@ -40,3 +40,16 @@ export const MAIN_COURSE_WORD_READING_ALIASES = {
     word("外見", "がいけん", "1203520", "そとみ"),
   ],
 } as const;
+
+export const MAIN_COURSE_WORD_READING_ALIASES_LEVELS_TWENTY_TWO_TWENTY_FOUR = {
+  version: "words-levels-twenty-two-twenty-four-reading-aliases-01",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    word("年々", "ねんねん", "1582860", "としどし"),
+    word("両端", "りょうたん", "1585170", "りょうはし", "りょうはじ"),
+    word("湿る", "しめる", "1320390", "しとる"),
+    word("陸", "りく", "1550980", "おか"),
+    word("小島", "こじま", "1348550", "しょうとう", "おじま"),
+    word("的確", "てきかく", "1437290", "てっかく"),
+  ],
+} as const;
