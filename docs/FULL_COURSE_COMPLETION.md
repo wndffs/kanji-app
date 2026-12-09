@@ -10,6 +10,19 @@ the structured course, subject to ordinary lesson prerequisites. Editorial,
 audio and full learner-journey follow-up are still open. Older DRAFT receipts
 below describe their point in time, not the current course status.
 
+Editorial milestone (2026-12-09): all 2,300 kanji now have published,
+reviewed RU/EN meaning and reading notes. The public item API confirmed the
+last 353 kanji individually. See [the editorial release log](STARTER_LESSON_EDITORIAL.md).
+This closes kanji note coverage, not the full product delivery. Vocabulary
+lesson depth, targeted answer quality, recordings, and the complete
+learner-journey acceptance criteria remain separate.
+
+The [remote main-course smoke](https://github.com/wndffs/kanji-app/actions/runs/48341388126)
+passed with an isolated account. It confirmed the web and API health, joining
+and selecting the main course, and loading the dashboard, lesson and review
+queues, kana paths, and an item. This is a bounded smoke; it is not the full
+beginner-to-advanced learner-journey acceptance check.
+
 This is the single active delivery task requested on 2026-10-30. It supersedes
 the automatic fifteen-task release cadence and task-count-based progress reports.
 The remaining 490–499 checks are acceptance criteria inside this task, not ten

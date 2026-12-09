@@ -284,6 +284,53 @@ The public item API confirmed 160 kanji, 640 language-specific hint rows and
 rows and 28 reference rows. Cumulative editorial coverage reached 1,947
 of the course's 2,300 kanji (levels 2–49); 353 kanji remain at levels 50–58.
 
+## Levels 50 through 55
+
+| Level | Kanji | Publication                                                                    | Reference pairs |
+| ----- | ----: | ------------------------------------------------------------------------------ | --------------: |
+| 50    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48331008508) |               0 |
+| 51    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48331716304) |               0 |
+| 52    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48332309848) |               0 |
+| 53    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48332909471) |               0 |
+| 54    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48334070859) |               0 |
+| 55    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48334704716) |               3 |
+
+The public item API confirmed 240 materials, 960 language-specific hint rows
+and six reference rows. The notes distinguish `へん` and `ぺん` in 長篇 and
+短篇, the reading `わだち` from `てつ` in the idiom 轍を踏む, and the
+counter reading `わ` of 羽 from its use as a word for a feather or wing.
+Cumulative editorial coverage reached 2,187 kanji.
+
+## Levels 56 through 58
+
+| Level | Kanji | Publication                                                                    | Reference pairs |
+| ----- | ----: | ------------------------------------------------------------------------------ | --------------: |
+| 56    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48336082386) |               3 |
+| 57    |    40 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48336873139) |               2 |
+| 58    |    33 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48337871668) |               3 |
+
+The public item API confirmed 113 materials, 452 language-specific hint rows
+and sixteen reference rows. Across levels 50–58, it confirmed **353 kanji,
+1,412 hint rows and 22 reference rows**. This brings reviewed Russian and
+English meaning and reading notes to **all 2,300 kanji** in the published
+main course, alongside the 110 enriched initial components. Levels 59–60
+introduce vocabulary, not new kanji. These releases did not change accepted
+answers, item placement, learner progress, or scheduling.
+
+## Vocabulary Levels 3 Through 5
+
+| Selection       | Words | Publication                                                                    |
+| --------------- | ----: | ------------------------------------------------------------------------------ |
+| Levels 3–4      |    18 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48342528603) |
+| Level 5, first  |    50 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48343028557) |
+| Level 5, second |    49 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48343872870) |
+
+The public item API confirmed 117 exact expression–reading pairs and 468
+language-specific hint rows. The notes explain the difference between dates
+and durations, introduce reading variants such as ふたり and ににん without
+changing the grading keys, and contrast related forms such as 見つかる and
+見つける. No course words were added or moved.
+
 ### Separate grading follow-up
 
 Editorial reviewers reproduced false positives in the current typo
@@ -292,6 +339,19 @@ validator, including `доставлять` on 届 (the card's intransitive targ
 on 擬. Further examples include `прокачиваться` and `sleep out` on 漏,
 and `не оценивать` and `look down at` on 侮. Separately, the current
 answers for 尿 include "urination", a meaning associated with 排尿 rather
-than urine itself. These findings are not deployed changes. Test any future
-card-specific blocks against both the unintended forms and the intended
-exact and typo-tolerant answers before modifying the live grading data.
+than urine itself. Some findings have since been addressed with a separate
+[kanji meaning-guard release](https://github.com/wndffs/kanji-app/actions/runs/48339480914):
+21 precise RU/EN blocks on 17 meaning review cards. Neither
+`доставлять` on 届 nor `недооцениваться` on 侮 was blocked; those strings
+can express a related dictionary sense when the prompt shows only a bare
+character. The release neither rewrites accepted meanings nor changes the
+global typo policy. Test any further card-specific blocks against both the
+unintended forms and intended exact and typo-tolerant answers.
+
+The [vocabulary meaning-guard release](https://github.com/wndffs/kanji-app/actions/runs/48344678136)
+added 16 narrowly scoped blocks on ten early word cards. It rejects the
+registered nine- and ten-day meanings on each other's cards and the reviewed
+twelve-day meanings on the twenty-day card. The local matrix checks all 36
+early number, count and date words against the other registered meanings of
+the same kind. The guards are exact normalized labels, not a broader rule
+that rejects every additional typo of an incorrect date.
