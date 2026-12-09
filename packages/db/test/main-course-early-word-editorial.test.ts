@@ -9,6 +9,7 @@ import { buildMainCourseWordBatches } from "../src/main-course-word-content";
 import { registeredMainWordEditorialSlots } from "../src/main-course-word-editorial-entry";
 import {
   NEXT_WORD_EDITORIAL_RELEASES,
+  WORD_EDITORIAL_LEVELS_FIFTEEN_TO_EIGHTEEN,
   WORD_EDITORIAL_LEVELS_TEN_TO_FOURTEEN,
   WORD_EDITORIAL_RELEASES,
   isWordEditorialBatch,
@@ -96,6 +97,12 @@ it.each([
     counts: [142],
     releases: [WORD_EDITORIAL_LEVELS_TEN_TO_FOURTEEN],
   },
+  {
+    firstLevel: 15,
+    lastLevel: 18,
+    counts: [185],
+    releases: [WORD_EDITORIAL_LEVELS_FIFTEEN_TO_EIGHTEEN],
+  },
 ])(
   "releases levels $firstLevel–$lastLevel in exact, bilingual word selections",
   ({ firstLevel, lastLevel, counts, releases }) => {
@@ -124,6 +131,7 @@ it.each([
       const word = expected[index]!;
       expect(entry.referenceMeanings, entry.itemKey).toBeUndefined();
       expect(entry.meaningBlocks, entry.itemKey).toBeUndefined();
+      expect(entry.exactMeaningAliases, entry.itemKey).toBeUndefined();
       expect(Object.keys(entry.hints).sort()).toEqual(["MEANING", "READING"]);
       for (const { ru, en } of Object.values(entry.hints)) {
         expect(ru.trim().length, entry.itemKey).toBeGreaterThan(85);

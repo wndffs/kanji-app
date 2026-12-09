@@ -1,10 +1,16 @@
 import { EARLY_WORD_EDITORIAL_RELEASES } from "./main-course-early-word-editorial";
 import { MAIN_COURSE_EXACT_WORD_MEANINGS } from "./main-course-exact-word-meanings";
+import { MAIN_COURSE_LEVEL_EIGHTEEN_FIRST_WORD_EDITORIAL } from "./main-course-level-eighteen-first-word-editorial";
+import { MAIN_COURSE_LEVEL_EIGHTEEN_SECOND_WORD_EDITORIAL } from "./main-course-level-eighteen-second-word-editorial";
+import { MAIN_COURSE_LEVEL_EIGHTEEN_THIRD_WORD_EDITORIAL } from "./main-course-level-eighteen-third-word-editorial";
 import { MAIN_COURSE_LEVEL_EIGHT_WORD_EDITORIAL } from "./main-course-level-eight-word-editorial";
 import { MAIN_COURSE_LEVEL_ELEVEN_WORD_EDITORIAL } from "./main-course-level-eleven-word-editorial";
+import { MAIN_COURSE_LEVEL_FIFTEEN_WORD_EDITORIAL } from "./main-course-level-fifteen-word-editorial";
 import { MAIN_COURSE_LEVEL_FOURTEEN_WORD_EDITORIAL } from "./main-course-level-fourteen-word-editorial";
 import { MAIN_COURSE_LEVEL_NINE_WORD_EDITORIAL } from "./main-course-level-nine-word-editorial";
+import { MAIN_COURSE_LEVEL_SEVENTEEN_WORD_EDITORIAL } from "./main-course-level-seventeen-word-editorial";
 import { MAIN_COURSE_LEVEL_SEVEN_WORD_EDITORIAL } from "./main-course-level-seven-word-editorial";
+import { MAIN_COURSE_LEVEL_SIXTEEN_WORD_EDITORIAL } from "./main-course-level-sixteen-word-editorial";
 import { MAIN_COURSE_LEVEL_SIX_WORD_EDITORIAL } from "./main-course-level-six-word-editorial";
 import { MAIN_COURSE_LEVEL_TEN_WORD_EDITORIAL } from "./main-course-level-ten-word-editorial";
 import { MAIN_COURSE_LEVEL_THIRTEEN_WORD_EDITORIAL } from "./main-course-level-thirteen-word-editorial";
@@ -69,6 +75,24 @@ export const WORD_EDITORIAL_LEVELS_TEN_TO_FOURTEEN = release(
   },
 );
 
+const vocabularyLevelsFifteenToEighteen = [
+  MAIN_COURSE_LEVEL_FIFTEEN_WORD_EDITORIAL,
+  MAIN_COURSE_LEVEL_SIXTEEN_WORD_EDITORIAL,
+  MAIN_COURSE_LEVEL_SEVENTEEN_WORD_EDITORIAL,
+  MAIN_COURSE_LEVEL_EIGHTEEN_FIRST_WORD_EDITORIAL,
+  MAIN_COURSE_LEVEL_EIGHTEEN_SECOND_WORD_EDITORIAL,
+  MAIN_COURSE_LEVEL_EIGHTEEN_THIRD_WORD_EDITORIAL,
+];
+
+export const WORD_EDITORIAL_LEVELS_FIFTEEN_TO_EIGHTEEN = release(
+  "main-course-word-editorial-releases",
+  {
+    version: "words-levels-fifteen-eighteen-editorial-01",
+    sourceSnapshotVersion: "2026-10-31",
+    entries: vocabularyLevelsFifteenToEighteen.flatMap(({ entries }) => entries),
+  },
+);
+
 export const WORD_EDITORIAL_RELEASES = {
   "words-level-three-four": release(
     "main-course-early-word-editorial",
@@ -84,6 +108,7 @@ export const WORD_EDITORIAL_RELEASES = {
   ),
   ...NEXT_WORD_EDITORIAL_RELEASES,
   "words-levels-ten-fourteen": WORD_EDITORIAL_LEVELS_TEN_TO_FOURTEEN,
+  "words-levels-fifteen-eighteen": WORD_EDITORIAL_LEVELS_FIFTEEN_TO_EIGHTEEN,
   "words-level-six-ten-meaning-guard": release(
     "main-course-word-meaning-guard-editorial",
     MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP,

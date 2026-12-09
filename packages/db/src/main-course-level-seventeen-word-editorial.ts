@@ -1,0 +1,72 @@
+import { wordNotes } from "./main-course-word-editorial-entry";
+
+export const MAIN_COURSE_LEVEL_SEVENTEEN_WORD_EDITORIAL = {
+  version: "main-course-level-seventeen-word-editorial-01",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    wordNotes(
+      "後悔",
+      "こうかい",
+      "後悔 — сожаление о том, что уже сделал или упустил. あの時、謝らなかったことを後悔している — «Я жалею, что тогда не извинился»: こと превращает весь поступок в объект с を.",
+      "後悔 is regret over something you did or failed to do. あの時、謝らなかったことを後悔している means 'I regret not apologizing then.' こと packages the whole clause so it can take を.",
+      "Читай 後悔 как こうかい: после こ нужна う, а после か — い. У 公開（こうかい, публикация или открытие доступа） то же чтение, но иные знаки и смысл.",
+      "Read 後悔 as こうかい, with う after こ and い after か. 公開（こうかい, making something public） sounds the same, but the characters and the meaning are different.",
+    ),
+    wordNotes(
+      "滝",
+      "たき",
+      "滝 — водопад, где вода падает с уступа. 橋の上から滝が見える — «С моста виден водопад»: から указывает, откуда его видно, а が — что открывается взгляду.",
+      "滝 means a waterfall, where water drops over a ledge. 橋の上から滝が見える means 'You can see the waterfall from the bridge'; から marks the viewpoint and が marks what is visible.",
+      "Читай 滝 как たき: после た стоит обычная き без озвончения. То же чтение слышно в 滝つぼ（たきつぼ, водоём у подножия водопада）.",
+      "Read 滝 as たき, with plain き after た. It stays たき in 滝つぼ（たきつぼ）, the pool that the water falls into at the foot of the waterfall.",
+    ),
+    wordNotes(
+      "粉",
+      "こな",
+      "粉 — порошок, а в рецепте, где ингредиент уже назван, часто мука. 粉をふるってから卵を加える — «Просеять муку, затем добавить яйца». Само 粉 не говорит, из чего её смололи.",
+      "粉 is powder and often means flour once the ingredient is clear from a recipe. 粉をふるってから卵を加える means 'Sift the flour before adding the eggs.' 粉 alone does not specify what was ground up.",
+      "На карточке отдельное 粉 читается こな, с конечным な. В 小麦粉（こむぎこ, пшеничная мука） тот же знак читается коротко, こ: не переноси это окончание на ответ здесь.",
+      "The standalone course reading is こな, with final な. The same character is just こ in 小麦粉（こむぎこ, wheat flour）; do not carry that compound ending over to this card.",
+    ),
+    wordNotes(
+      "欄",
+      "らん",
+      "欄 — отведённая графа или рубрика. 住所欄は空欄のままでいい — «Поле для адреса можно оставить пустым»: 住所欄 задаёт назначение поля, а 空欄 описывает незаполненную графу.",
+      "欄 is a designated field or section. 住所欄は空欄のままでいい means 'You can leave the address field blank.' 住所欄 tells you what belongs in the field; 空欄 describes a field with nothing in it.",
+      "Читай 欄 как らん, с конечным ん. В 備考欄（びこうらん, поле для примечаний） первые три каны относятся к 備考, «примечания», а らん обозначает саму графу.",
+      "Read 欄 as らん, with final ん. The same らん closes 備考欄（びこうらん, a remarks field）; 備考 names the purpose of the box and 欄 is the box itself.",
+    ),
+    wordNotes(
+      "突きさす",
+      "つきさす",
+      "突きさす — втыкать предмет остриём. В 目印の棒を土に突きさす втыкают палку-метку в землю: を отмечает предмет, а に указывает, во что его втыкают.",
+      "突きさす means to stick something point-first into a surface. 目印の棒を土に突きさす means to stick a marker stick into the soil: を marks the object and に its destination.",
+      "Читай 突きさす как つきさす: 突く（つく, ткнуть） даёт основу つき перед さす. В прошедшем 突きさした（つきさした） меняется только конец: す уступает место した.",
+      "Read 突きさす as つきさす: 突く（つく, to thrust） supplies the stem つき before さす. In the past form 突きさした（つきさした）, only final す changes, to した.",
+    ),
+    wordNotes(
+      "空虚",
+      "くうきょ",
+      "空虚 здесь значит «пустой, лишённый содержания». 具体策のない空虚なスローガンだった — «Это был пустой лозунг без конкретных мер»: перед существительным スローガン нужно な.",
+      "Here 空虚 means hollow or devoid of substance. 具体策のない空虚なスローガンだった means 'It was a hollow slogan with no concrete plan.' Use な to attach 空虚 to the noun スローガン.",
+      "Читай 空虚 как くうきょ: 空 начинается с долгого くう, а 虚 звучит коротко, きょ, с маленькой ょ. Не удлиняй последний слог по аналогии с первым.",
+      "Read 空虚 as くうきょ. 空 gives the long くう, while 虚 gives the short きょ, written with small ょ. The vowel extension belongs in the first part only.",
+    ),
+    wordNotes(
+      "社名",
+      "しゃめい",
+      "社名 — наименование компании. 合併を機に社名を変更した — «После слияния компания сменила название»: меняется имя организации, а не название товара, который она выпускает.",
+      "社名 is the name of a company. 合併を機に社名を変更した means 'The company changed its name following the merger.' What changes is the name of the business, not the name of its product.",
+      "Читай 社名 как しゃめい: 社 даёт しゃ с маленькой ゃ, а 名 — めい, как в 氏名（しめい, полное имя человека）. В конце пишется い, не え.",
+      "Read 社名 as しゃめい, with small ゃ in しゃ. 名 gives めい, just as in 氏名（しめい, a person's full name）. Write い at the end, not え.",
+    ),
+    wordNotes(
+      "余剰",
+      "よじょう",
+      "余剰 — избыток сверх потребности. 余剰在庫を別の店舗に回した — «Излишки запасов передали в другой магазин». В деловой речи 余剰 подчёркивает, что запасов больше, чем нужно, а не просто что они остались.",
+      "余剰 means a surplus above what is needed. 余剰在庫を別の店舗に回した means 'We sent the surplus stock to another branch.' In business writing it points to stock above requirements, not just anything left on a shelf.",
+      "Читай 余剰 как よじょう. Начальное よ пишется в полный размер, как в 余分（よぶん, излишек）, а в じょう стоит маленькая ょ и следующая за ней полная う.",
+      "Read 余剰 as よじょう. Start with full-sized よ, as in 余分（よぶん, excess）. In じょう, use small ょ after じ and then a full-sized う.",
+    ),
+  ],
+} as const;
