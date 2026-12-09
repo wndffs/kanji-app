@@ -28,6 +28,8 @@ import { FOUNDATION_LEVEL_FIFTY_EDITORIAL } from "./foundation-level-fifty-edito
 import { FOUNDATION_LEVEL_FIFTY_ONE_EDITORIAL } from "./foundation-level-fifty-one-editorial";
 import { FOUNDATION_LEVEL_FIFTY_TWO_EDITORIAL } from "./foundation-level-fifty-two-editorial";
 import { FOUNDATION_LEVEL_FIFTY_THREE_EDITORIAL } from "./foundation-level-fifty-three-editorial";
+import { FOUNDATION_LEVEL_FIFTY_FOUR_EDITORIAL } from "./foundation-level-fifty-four-editorial";
+import { FOUNDATION_LEVEL_FIFTY_FIVE_EDITORIAL } from "./foundation-level-fifty-five-editorial";
 import { FOUNDATION_LEVEL_THIRTY_NINE_EDITORIAL } from "./foundation-level-thirty-nine-editorial";
 import { FOUNDATION_LEVEL_THIRTY_EIGHT_EDITORIAL } from "./foundation-level-thirty-eight-editorial";
 import { FOUNDATION_LEVEL_THIRTY_SEVEN_EDITORIAL } from "./foundation-level-thirty-seven-editorial";
@@ -153,6 +155,8 @@ const batchVersions = {
   "foundation-level-fifty-one": FOUNDATION_LEVEL_FIFTY_ONE_EDITORIAL.version,
   "foundation-level-fifty-two": FOUNDATION_LEVEL_FIFTY_TWO_EDITORIAL.version,
   "foundation-level-fifty-three": FOUNDATION_LEVEL_FIFTY_THREE_EDITORIAL.version,
+  "foundation-level-fifty-four": FOUNDATION_LEVEL_FIFTY_FOUR_EDITORIAL.version,
+  "foundation-level-fifty-five": FOUNDATION_LEVEL_FIFTY_FIVE_EDITORIAL.version,
 } as const;
 
 export type EditorialBatch = keyof typeof batchVersions;
@@ -879,6 +883,30 @@ export function applyFoundationLevelFiftyThreeEditorial(
     mode,
     FOUNDATION_LEVEL_FIFTY_THREE_EDITORIAL,
     "packages/db/src/foundation-level-fifty-three-editorial.ts",
+  );
+}
+
+export function applyFoundationLevelFiftyFourEditorial(
+  prisma: PrismaClient,
+  mode: "plan" | "apply",
+) {
+  return applyRegisteredMainEditorial(
+    prisma,
+    mode,
+    FOUNDATION_LEVEL_FIFTY_FOUR_EDITORIAL,
+    "packages/db/src/foundation-level-fifty-four-editorial.ts",
+  );
+}
+
+export function applyFoundationLevelFiftyFiveEditorial(
+  prisma: PrismaClient,
+  mode: "plan" | "apply",
+) {
+  return applyRegisteredMainEditorial(
+    prisma,
+    mode,
+    FOUNDATION_LEVEL_FIFTY_FIVE_EDITORIAL,
+    "packages/db/src/foundation-level-fifty-five-editorial.ts",
   );
 }
 

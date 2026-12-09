@@ -36,6 +36,8 @@ import { FOUNDATION_LEVEL_FIFTY_EDITORIAL } from "../src/foundation-level-fifty-
 import { FOUNDATION_LEVEL_FIFTY_ONE_EDITORIAL } from "../src/foundation-level-fifty-one-editorial";
 import { FOUNDATION_LEVEL_FIFTY_TWO_EDITORIAL } from "../src/foundation-level-fifty-two-editorial";
 import { FOUNDATION_LEVEL_FIFTY_THREE_EDITORIAL } from "../src/foundation-level-fifty-three-editorial";
+import { FOUNDATION_LEVEL_FIFTY_FOUR_EDITORIAL } from "../src/foundation-level-fifty-four-editorial";
+import { FOUNDATION_LEVEL_FIFTY_FIVE_EDITORIAL } from "../src/foundation-level-fifty-five-editorial";
 import { FOUNDATION_LEVEL_THIRTY_NINE_EDITORIAL } from "../src/foundation-level-thirty-nine-editorial";
 import { FOUNDATION_LEVEL_THIRTY_EIGHT_EDITORIAL } from "../src/foundation-level-thirty-eight-editorial";
 import { FOUNDATION_LEVEL_THIRTY_SEVEN_EDITORIAL } from "../src/foundation-level-thirty-seven-editorial";
@@ -644,6 +646,22 @@ it.each([
     level: 53,
     skipped: Array.from({ length: 40 }, (_, index) => 8 + index),
   },
+  {
+    batch: "foundation-level-fifty-four",
+    release: FOUNDATION_LEVEL_FIFTY_FOUR_EDITORIAL,
+    start: 8,
+    length: 40,
+    level: 54,
+    skipped: [],
+  },
+  {
+    batch: "foundation-level-fifty-five",
+    release: FOUNDATION_LEVEL_FIFTY_FIVE_EDITORIAL,
+    start: 1,
+    length: 40,
+    level: 55,
+    skipped: [],
+  },
 ])(
   "covers the remaining level-$level kanji",
   ({ batch, release, length, start, level, skipped }) => {
@@ -722,6 +740,8 @@ const reviewedMainReleases = [
   FOUNDATION_LEVEL_FIFTY_ONE_EDITORIAL,
   FOUNDATION_LEVEL_FIFTY_TWO_EDITORIAL,
   FOUNDATION_LEVEL_FIFTY_THREE_EDITORIAL,
+  FOUNDATION_LEVEL_FIFTY_FOUR_EDITORIAL,
+  FOUNDATION_LEVEL_FIFTY_FIVE_EDITORIAL,
 ] as const;
 
 it("covers the existing kanji from the start of the main course without duplicate notes", () => {
@@ -741,7 +761,7 @@ it("covers the existing kanji from the start of the main course without duplicat
   ];
   const expected = buildMainCourseContentBatches()
     .flatMap(({ kanji }) => kanji)
-    .filter(({ levelNumber }) => levelNumber <= 53)
+    .filter(({ levelNumber }) => levelNumber <= 55)
     .map(({ character }) => character);
   expect(covered.sort()).toEqual(expected.sort());
 });

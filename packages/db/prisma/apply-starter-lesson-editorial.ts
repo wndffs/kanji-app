@@ -28,6 +28,8 @@ import {
   applyFoundationLevelFiftyOneEditorial,
   applyFoundationLevelFiftyTwoEditorial,
   applyFoundationLevelFiftyThreeEditorial,
+  applyFoundationLevelFiftyFourEditorial,
+  applyFoundationLevelFiftyFiveEditorial,
   applyFoundationLevelThirtyNineEditorial,
   applyFoundationLevelThirtyEightEditorial,
   applyFoundationLevelThirtySevenEditorial,
@@ -127,6 +129,8 @@ const run = {
   "foundation-level-fifty-one": applyFoundationLevelFiftyOneEditorial,
   "foundation-level-fifty-two": applyFoundationLevelFiftyTwoEditorial,
   "foundation-level-fifty-three": applyFoundationLevelFiftyThreeEditorial,
+  "foundation-level-fifty-four": applyFoundationLevelFiftyFourEditorial,
+  "foundation-level-fifty-five": applyFoundationLevelFiftyFiveEditorial,
 }[batch];
 for (let attempt = 1; ; attempt++) {
   const prisma = new PrismaClient();
