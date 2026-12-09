@@ -5,6 +5,7 @@ import { buildCuratedMeaningBlocks } from "../src/curated-meaning-blocks";
 import {
   MAIN_COURSE_EXACT_WORD_MEANINGS,
   MAIN_COURSE_EXACT_WORD_MEANINGS_FOLLOWUP,
+  MAIN_COURSE_EXACT_WORD_MEANINGS_LEVELS_TWENTY_TWO_TWENTY_THREE,
 } from "../src/main-course-exact-word-meanings";
 import { buildMainCourseWordBatches } from "../src/main-course-word-content";
 import { registeredMainWordEditorialSlots } from "../src/main-course-word-editorial-entry";
@@ -36,6 +37,11 @@ describe("editorially reviewed exact meanings", () => {
   it.each([
     { ...MAIN_COURSE_EXACT_WORD_MEANINGS, materialCount: 23, aliasCount: 33 },
     { ...MAIN_COURSE_EXACT_WORD_MEANINGS_FOLLOWUP, materialCount: 42, aliasCount: 65 },
+    {
+      ...MAIN_COURSE_EXACT_WORD_MEANINGS_LEVELS_TWENTY_TWO_TWENTY_THREE,
+      materialCount: 12,
+      aliasCount: 17,
+    },
   ])(
     "$version adds exact aliases without widening fuzzy acceptance",
     ({ entries, materialCount, aliasCount }) => {

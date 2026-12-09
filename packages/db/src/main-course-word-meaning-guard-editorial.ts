@@ -183,3 +183,45 @@ export const MAIN_COURSE_WORD_MEANING_GUARD_THIRD = {
     ),
   ],
 } as const;
+
+export const MAIN_COURSE_WORD_MEANING_GUARD_FOURTH = {
+  version: "main-course-word-meaning-guard-editorial-04",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    guard(
+      "見守る",
+      "みまもる",
+      ru("присматриваться", "Looking something over is not keeping watch over someone."),
+    ),
+    guard("非難", "ひなん", ru("обсуждение", "Discussion need not express criticism.")),
+    guard(
+      "一杯",
+      "いっぱい",
+      en("one class", "A class is not a serving of a drink."),
+      en("one grass", "Grass is not a glass or serving of a drink."),
+      en("one drunk", "A drunk person is not a serving of a drink."),
+    ),
+    guard(
+      "差額",
+      "さがく",
+      en("price indifference", "Indifference toward price is not the difference between prices."),
+    ),
+    guard(
+      "若葉",
+      "わかば",
+      en("new leases", "Leases are contracts, not leaves."),
+      en("young lives", "Lives are not leaves."),
+    ),
+    guard(
+      "人前",
+      "ひとまえ",
+      en("in front of mother", "The word does not specify that one's mother is present."),
+    ),
+    guard("救命", "きゅうめい", en("saving a file", "The activity saves a life, not a document.")),
+    guard(
+      "共著",
+      "きょうちょ",
+      ru("совместная забота", "Caring for something together is not writing a work together."),
+    ),
+  ],
+} as const;

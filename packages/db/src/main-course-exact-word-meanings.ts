@@ -324,3 +324,55 @@ export const MAIN_COURSE_EXACT_WORD_MEANINGS_FOLLOWUP = {
     ),
   ],
 } as const;
+
+export const MAIN_COURSE_EXACT_WORD_MEANINGS_LEVELS_TWENTY_TWO_TWENTY_THREE = {
+  version: "words-levels-twenty-two-twenty-three-exact-meanings-01",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    word(
+      "守備",
+      "しゅび",
+      ru("защита", "Protection as defense, the function illustrated by guarding the castle."),
+      en("defence", "British spelling of the primary answer."),
+    ),
+    word(
+      "型",
+      "かた",
+      ru("форма", "The mold or form used to shape the chocolate in the example."),
+      en("mould", "British spelling of the primary answer."),
+    ),
+    word("典型的", "てんけいてき", ru("характерный", "Characteristic of its type; typical.")),
+    word(
+      "接する",
+      "せっする",
+      ru("примыкать", "The park abuts the river."),
+      en("to adjoin", "The park lies directly alongside the river."),
+    ),
+    word("一杯", "いっぱい", ru("один бокал", "One glassful of a drink.")),
+    word("手洗い", "てあらい", en("washing hands", "Washing one's hands before eating.")),
+    word("合流", "ごうりゅう", en("meeting up", "Joining someone at the station in the example.")),
+    word(
+      "写生",
+      "しゃせい",
+      en("sketching from life", "Drawing the actual tree rather than a copy."),
+    ),
+    word(
+      "告白",
+      "こくはく",
+      ru("признание в любви", "A declaration of romantic feelings, one of the selected senses."),
+      en("declaration of love", "A declaration of romantic feelings, not a generic announcement."),
+    ),
+    word(
+      "救い",
+      "すくい",
+      ru("облегчение", "Relief or solace offered by the friend's words."),
+      en("comfort", "Solace offered by the friend's words in the example."),
+    ),
+    word(
+      "口径",
+      "こうけい",
+      ru("внутренний диаметр", "The internal opening diameter of the tube."),
+    ),
+    word("勤め", "つとめ", ru("работа", "Employment or the work one is returning home from.")),
+  ],
+} as const;
