@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { registeredMainWordEditorialSlots } from "../src/main-course-word-editorial-entry";
-import { MAIN_COURSE_WORD_EXAMPLE_CORRECTIONS } from "../src/main-course-word-example-corrections";
+import {
+  MAIN_COURSE_WORD_EXAMPLE_CORRECTIONS,
+  MAIN_COURSE_WORD_EXAMPLE_CORRECTIONS_LEVELS_TWENTY_TWO_TWENTY_FIVE,
+} from "../src/main-course-word-example-corrections";
 import {
   applyPublishedWordExampleCorrections,
   planWordExampleCorrection,
@@ -51,7 +54,7 @@ function authoredSentence(
   };
 }
 
-function fixture(entry: (typeof release.entries)[number]) {
+function fixture(entry: (typeof release.entries)[number], revision: string = source.revision) {
   const correction = entry.wordExampleCorrection!;
   const target = {
     itemKey: entry.itemKey,
@@ -60,7 +63,7 @@ function fixture(entry: (typeof release.entries)[number]) {
     reading: entry.reading,
     correction,
   };
-  const sourceId = `${source.revision}:${entry.itemKey}`;
+  const sourceId = `${revision}:${entry.itemKey}`;
   const oldLink = {
     id: "original-link",
     wordId: target.wordId,
@@ -68,26 +71,33 @@ function fixture(entry: (typeof release.entries)[number]) {
   };
   const updatedLink = {
     ...oldLink,
-    sentence: authoredSentence("new", sourceId, correction.after, source.revision),
+    sentence: authoredSentence("new", sourceId, correction.after, revision),
   };
   return { target, sourceId, oldLink, updatedLink };
 }
 
 describe("published word example corrections", () => {
-  it("binds corrected examples to the original registered sentence and exact taught reading", () => {
-    expect(registeredMainWordEditorialSlots(release.entries).size).toBe(6);
-    for (const entry of release.entries) {
-      const { target, oldLink, updatedLink, sourceId } = fixture(entry);
-      expect(planWordExampleCorrection(target, [oldLink], source)).toEqual({
-        linkId: oldLink.id,
-        beforeSentenceId: oldLink.sentence.id,
-        difficulty: 1,
-        sourceId,
-        after: target.correction.after,
-      });
-      expect(planWordExampleCorrection(target, [updatedLink], source)).toBeNull();
-    }
-  });
+  it.each([
+    { ...release, count: 6 },
+    { ...MAIN_COURSE_WORD_EXAMPLE_CORRECTIONS_LEVELS_TWENTY_TWO_TWENTY_FIVE, count: 17 },
+  ])(
+    "$version binds corrections to the original registered sentence",
+    ({ entries, count, version }) => {
+      const revision = { ...source, revision: version };
+      expect(registeredMainWordEditorialSlots(entries).size).toBe(count);
+      for (const entry of entries) {
+        const { target, oldLink, updatedLink, sourceId } = fixture(entry, version);
+        expect(planWordExampleCorrection(target, [oldLink], revision)).toEqual({
+          linkId: oldLink.id,
+          beforeSentenceId: oldLink.sentence.id,
+          difficulty: 1,
+          sourceId,
+          after: target.correction.after,
+        });
+        expect(planWordExampleCorrection(target, [updatedLink], revision)).toBeNull();
+      }
+    },
+  );
 
   it("refuses a stale or unrelated link, wrong kana, and mismatched attribution", () => {
     const { target, oldLink, updatedLink } = fixture(release.entries[0]!);

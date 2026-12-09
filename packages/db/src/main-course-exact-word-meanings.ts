@@ -428,3 +428,78 @@ export const MAIN_COURSE_EXACT_WORD_MEANINGS_LEVEL_TWENTY_FOUR = {
     ),
   ],
 } as const;
+
+export const MAIN_COURSE_EXACT_WORD_MEANINGS_LEVEL_TWENTY_FIVE = {
+  version: "words-level-twenty-five-exact-meanings-01",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    word("歌う", "うたう", en("sing", "The base form of the verb to sing.")),
+    word(
+      "解析",
+      "かいせき",
+      ru("анализ", "Analysis of the results in the example."),
+      ru("разбор данных", "Examination of the data or results."),
+    ),
+    word(
+      "線路",
+      "せんろ",
+      ru("рельсы", "The railway tracks visible in the example."),
+      ru("железнодорожный путь", "The physical track used by trains."),
+      en("railway line", "The physical railway line, not a particular service."),
+    ),
+    word(
+      "小切手",
+      "こぎって",
+      ru("чек", "A check payable by a bank; a store receipt is excluded."),
+    ),
+    word(
+      "予断",
+      "よだん",
+      ru("прогноз", "A prediction made before the outcome is known."),
+      en("prediction", "An advance judgment about an outcome."),
+    ),
+    word(
+      "祭日",
+      "さいじつ",
+      ru("государственный праздник", "An everyday use referring to a public holiday."),
+    ),
+    word(
+      "市政",
+      "しせい",
+      ru("муниципальное управление", "Administration at city level."),
+      en("municipal administration", "Administration at city level."),
+    ),
+    word("切り口", "きりくち", ru("срез", "The exposed cut surface of the wood in the example.")),
+    word(
+      "既定",
+      "きてい",
+      ru("уже установленный", "Already set, as with the procedure in the example."),
+      ru("определённый заранее", "Fixed before the work begins."),
+    ),
+    word(
+      "重症",
+      "じゅうしょう",
+      ru("тяжёлая болезнь", "A severe illness or case."),
+      en("serious illness", "A severe illness or case."),
+    ),
+    word(
+      "甘やかす",
+      "あまやかす",
+      ru("избаловать", "To spoil a child through indulgence."),
+      en("to spoil", "The infinitive of the taught verb."),
+      en("to pamper", "To overindulge a child."),
+    ),
+    word(
+      "住まい",
+      "すまい",
+      ru("жилище", "A place where one lives."),
+      en("place to live", "A house, apartment, or other dwelling."),
+    ),
+    word(
+      "連名",
+      "れんめい",
+      ru("за совместной подписью", "With the signatures of multiple people."),
+      en("jointly signed", "Signed by multiple people."),
+    ),
+  ],
+} as const;

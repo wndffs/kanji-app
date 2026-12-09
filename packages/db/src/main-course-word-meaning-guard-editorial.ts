@@ -248,3 +248,17 @@ export const MAIN_COURSE_WORD_MEANING_GUARD_FIFTH = {
     ),
   ],
 } as const;
+
+export const MAIN_COURSE_WORD_MEANING_GUARD_SIXTH = {
+  version: "main-course-word-meaning-guard-editorial-06",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    guard(
+      "線路",
+      "せんろ",
+      en("railway truck", "A rail vehicle is not the tracks it runs on."),
+      en("railway tract", "A tract of land is not a railway track."),
+    ),
+    guard("上層", "じょうそう", en("upper lawyer", "A legal professional is not an upper layer.")),
+  ],
+} as const;

@@ -13,6 +13,7 @@ import {
   MAIN_COURSE_WORD_MEANING_GUARD_FIFTH,
   MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP,
   MAIN_COURSE_WORD_MEANING_GUARD_FOURTH,
+  MAIN_COURSE_WORD_MEANING_GUARD_SIXTH,
   MAIN_COURSE_WORD_MEANING_GUARD_THIRD,
 } from "../src/main-course-word-meaning-guard-editorial";
 
@@ -64,6 +65,12 @@ describe("reviewed vocabulary meaning guards", () => {
       materialCount: 3,
       blockCount: 4,
       ...MAIN_COURSE_WORD_MEANING_GUARD_FIFTH,
+    },
+    {
+      words: batches.filter(({ levelNumber }) => levelNumber === 25).flatMap(({ words }) => words),
+      materialCount: 2,
+      blockCount: 3,
+      ...MAIN_COURSE_WORD_MEANING_GUARD_SIXTH,
     },
   ])(
     "$version blocks only reproduced semantic errors",

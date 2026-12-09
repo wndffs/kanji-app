@@ -5,6 +5,7 @@ import { buildCuratedMeaningBlocks } from "../src/curated-meaning-blocks";
 import {
   MAIN_COURSE_EXACT_WORD_MEANINGS,
   MAIN_COURSE_EXACT_WORD_MEANINGS_FOLLOWUP,
+  MAIN_COURSE_EXACT_WORD_MEANINGS_LEVEL_TWENTY_FIVE,
   MAIN_COURSE_EXACT_WORD_MEANINGS_LEVEL_TWENTY_FOUR,
   MAIN_COURSE_EXACT_WORD_MEANINGS_LEVELS_TWENTY_TWO_TWENTY_THREE,
 } from "../src/main-course-exact-word-meanings";
@@ -44,6 +45,7 @@ describe("editorially reviewed exact meanings", () => {
       aliasCount: 17,
     },
     { ...MAIN_COURSE_EXACT_WORD_MEANINGS_LEVEL_TWENTY_FOUR, materialCount: 13, aliasCount: 17 },
+    { ...MAIN_COURSE_EXACT_WORD_MEANINGS_LEVEL_TWENTY_FIVE, materialCount: 13, aliasCount: 24 },
   ])(
     "$version adds exact aliases without widening fuzzy acceptance",
     ({ entries, materialCount, aliasCount }) => {
