@@ -4,7 +4,11 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 import { buildStarterCourseSeed, type StarterCourseSeedTarget } from "./course-seed";
 import { CURATION_SOURCE_NAMES } from "./curation-source-names";
 import { EARLY_WORD_EDITORIAL_RELEASES } from "./main-course-early-word-editorial";
-import { registeredMainWordEditorialSlots } from "./main-course-word-editorial-entry";
+import {
+  registeredMainWordEditorialSlots,
+  type MainCourseWordEditorialEntry,
+} from "./main-course-word-editorial-entry";
+import { MAIN_COURSE_WORD_MEANING_GUARD_EDITORIAL } from "./main-course-word-meaning-guard-editorial";
 import {
   MAIN_COURSE_MEANING_GUARD_EDITORIAL,
   planPublishedMeaningBlocks,
@@ -108,6 +112,7 @@ type EditorialRelease = {
 };
 
 const batchVersions = {
+  "main-course-word-meaning-guard": MAIN_COURSE_WORD_MEANING_GUARD_EDITORIAL.version,
   "words-level-three-four": EARLY_WORD_EDITORIAL_RELEASES["words-level-three-four"].version,
   "words-level-five-first": EARLY_WORD_EDITORIAL_RELEASES["words-level-five-first"].version,
   "words-level-five-second": EARLY_WORD_EDITORIAL_RELEASES["words-level-five-second"].version,
@@ -972,15 +977,42 @@ export function applyMainCourseMeaningGuardEditorial(prisma: PrismaClient, mode:
 }
 
 export function earlyWordEditorialApply(batch: keyof typeof EARLY_WORD_EDITORIAL_RELEASES) {
-  const content = EARLY_WORD_EDITORIAL_RELEASES[batch];
   return (prisma: PrismaClient, mode: "plan" | "apply") =>
-    applyEditorial(prisma, mode, {
-      courseSlug: "japanese-ru-n2",
-      sourceName: CURATION_SOURCE_NAMES.word,
-      sourceFileName: "packages/db/src/main-course-early-word-editorial.ts",
-      content,
-      slots: registeredMainWordEditorialSlots(content.entries),
-    });
+    applyRegisteredWordEditorial(
+      prisma,
+      mode,
+      EARLY_WORD_EDITORIAL_RELEASES[batch],
+      "packages/db/src/main-course-early-word-editorial.ts",
+    );
+}
+
+export function applyMainCourseWordMeaningGuardEditorial(
+  prisma: PrismaClient,
+  mode: "plan" | "apply",
+) {
+  return applyRegisteredWordEditorial(
+    prisma,
+    mode,
+    MAIN_COURSE_WORD_MEANING_GUARD_EDITORIAL,
+    "packages/db/src/main-course-word-meaning-guard-editorial.ts",
+  );
+}
+
+function applyRegisteredWordEditorial(
+  prisma: PrismaClient,
+  mode: "plan" | "apply",
+  content: EditorialRelease["content"] & {
+    readonly entries: readonly MainCourseWordEditorialEntry[];
+  },
+  sourceFileName: string,
+) {
+  return applyEditorial(prisma, mode, {
+    courseSlug: "japanese-ru-n2",
+    sourceName: CURATION_SOURCE_NAMES.word,
+    sourceFileName,
+    content,
+    slots: registeredMainWordEditorialSlots(content.entries),
+  });
 }
 
 function applyRegisteredMainEditorial(
@@ -1099,7 +1131,10 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
 
       const meaningBlockTargets = resolved.flatMap(({ item, entry }) => {
         if (entry.meaningBlocks === undefined) return [];
-        if (item.targetType !== "KANJI" || entry.meaningBlocks.length === 0) {
+        if (
+          (item.targetType !== "KANJI" && item.targetType !== "WORD") ||
+          entry.meaningBlocks.length === 0
+        ) {
           throw new Error(`Invalid editorial meaning block target: ${entry.itemKey}.`);
         }
         return [

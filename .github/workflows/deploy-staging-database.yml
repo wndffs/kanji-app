@@ -114,7 +114,8 @@ jobs:
         run: |
           npm exec -- vitest run packages/db/test/starter-lesson-editorial.test.ts \
             packages/db/test/main-course-meaning-guard-editorial.test.ts \
-            packages/db/test/main-course-early-word-editorial.test.ts --maxWorkers=1
+            packages/db/test/main-course-early-word-editorial.test.ts \
+            packages/db/test/main-course-word-meaning-guard-editorial.test.ts --maxWorkers=1
 
       - name: Verify staging database secret
         env:
@@ -158,11 +159,11 @@ jobs:
           npm exec -- tsx packages/db/prisma/apply-starter-lesson-editorial.ts apply "$EDITORIAL_BATCH"
 
       - name: Verify the stored meaning guards without writing
-        if: steps.editorial.outputs.batch == 'main-course-meaning-guard' || startsWith(steps.editorial.outputs.batch, 'publish-lesson-editorial-main-course-meaning-guard-editorial-01')
+        if: contains(steps.editorial.outputs.batch, 'meaning-guard')
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
           NODE_ENV: production
           EDITORIAL_BATCH: ${{ steps.editorial.outputs.batch }}
         run: |
           verification="$(npm exec -- tsx packages/db/prisma/apply-starter-lesson-editorial.ts plan "$EDITORIAL_BATCH")"
-          node -e 'const plan = JSON.parse(process.argv[1]); if (!plan.alreadyApplied || plan.newMeaningBlocks !== 0 || plan.matchedMaterials !== 17) process.exit(1); console.log(JSON.stringify(plan));' "$verification"
+          node -e 'const plan = JSON.parse(process.argv[1]); if (!plan.alreadyApplied || plan.newMeaningBlocks !== 0 || plan.matchedMaterials < 1) process.exit(1); console.log(JSON.stringify(plan));' "$verification"
