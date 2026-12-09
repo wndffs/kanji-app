@@ -63,6 +63,7 @@ import {
   applyFoundationLevelThreeEditorial,
   applyFoundationLevelTwelveEditorial,
   applyStarterLessonEditorial,
+  applyMainCourseMeaningGuardEditorial,
   resolveEditorialBatch,
   shouldRetryEditorialPlan,
 } from "../src/apply-starter-lesson-editorial";
@@ -77,6 +78,7 @@ if ((mode !== "plan" && mode !== "apply") || batch === undefined || process.argv
 
 const run = {
   starter: applyStarterLessonEditorial,
+  "main-course-meaning-guard": applyMainCourseMeaningGuardEditorial,
   foundation: applyFoundationKanjiEditorial,
   "foundation-basics": applyFoundationBasicsEditorial,
   "foundation-components": applyFoundationComponentsEditorial,

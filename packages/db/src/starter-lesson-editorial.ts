@@ -1,11 +1,20 @@
+import type { MeaningLocale } from "@kanji-srs/japanese";
+
 import type { SeedHintType } from "./course-seed";
 
 type BilingualText = { readonly ru: string; readonly en: string };
+
+export type EditorialMeaningBlock = {
+  readonly text: string;
+  readonly locale: MeaningLocale;
+  readonly reason: string;
+};
 
 export type CourseEditorialEntry = {
   readonly itemKey: string;
   readonly hints: Partial<Record<SeedHintType, BilingualText>>;
   readonly referenceMeanings?: readonly BilingualText[];
+  readonly meaningBlocks?: readonly EditorialMeaningBlock[];
 };
 
 export const STARTER_LESSON_EDITORIAL: {
