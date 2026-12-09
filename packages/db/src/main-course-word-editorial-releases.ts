@@ -36,6 +36,8 @@ import { MAIN_COURSE_LEVEL_TWENTY_FOUR_THIRD_WORD_EDITORIAL } from "./main-cours
 import { MAIN_COURSE_LEVEL_TWENTY_ONE_FIRST_WORD_EDITORIAL } from "./main-course-level-twenty-one-first-word-editorial";
 import { MAIN_COURSE_LEVEL_TWENTY_ONE_SECOND_WORD_EDITORIAL } from "./main-course-level-twenty-one-second-word-editorial";
 import { MAIN_COURSE_LEVEL_TWENTY_ONE_THIRD_WORD_EDITORIAL } from "./main-course-level-twenty-one-third-word-editorial";
+import { MAIN_COURSE_LEVEL_TWENTY_SIX_FIRST_WORD_EDITORIAL } from "./main-course-level-twenty-six-first-word-editorial";
+import { MAIN_COURSE_LEVEL_TWENTY_SIX_SECOND_WORD_EDITORIAL } from "./main-course-level-twenty-six-second-word-editorial";
 import { MAIN_COURSE_LEVEL_TWENTY_THREE_WORD_EDITORIAL } from "./main-course-level-twenty-three-word-editorial";
 import { MAIN_COURSE_LEVEL_TWENTY_TWO_FIRST_WORD_EDITORIAL } from "./main-course-level-twenty-two-first-word-editorial";
 import { MAIN_COURSE_LEVEL_TWENTY_TWO_FOURTH_WORD_EDITORIAL } from "./main-course-level-twenty-two-fourth-word-editorial";
@@ -196,6 +198,15 @@ export const WORD_EDITORIAL_LEVEL_TWENTY_FIVE = release("main-course-word-editor
   ],
 });
 
+export const WORD_EDITORIAL_LEVEL_TWENTY_SIX = release("main-course-word-editorial-releases", {
+  version: "words-level-twenty-six-editorial-01",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    ...MAIN_COURSE_LEVEL_TWENTY_SIX_FIRST_WORD_EDITORIAL.entries,
+    ...MAIN_COURSE_LEVEL_TWENTY_SIX_SECOND_WORD_EDITORIAL.entries,
+  ],
+});
+
 export const WORD_EDITORIAL_RELEASES = {
   "words-level-three-four": release(
     "main-course-early-word-editorial",
@@ -217,6 +228,7 @@ export const WORD_EDITORIAL_RELEASES = {
   "words-levels-twenty-two-twenty-three": WORD_EDITORIAL_LEVELS_TWENTY_TWO_TO_TWENTY_THREE,
   "words-level-twenty-four": WORD_EDITORIAL_LEVEL_TWENTY_FOUR,
   "words-level-twenty-five": WORD_EDITORIAL_LEVEL_TWENTY_FIVE,
+  "words-level-twenty-six": WORD_EDITORIAL_LEVEL_TWENTY_SIX,
   "words-level-six-ten-meaning-guard": release(
     "main-course-word-meaning-guard-editorial",
     MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP,

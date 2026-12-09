@@ -16,6 +16,7 @@ import {
   WORD_EDITORIAL_LEVEL_TWENTY_FIVE,
   WORD_EDITORIAL_LEVEL_TWENTY_FOUR,
   WORD_EDITORIAL_LEVEL_TWENTY_ONE,
+  WORD_EDITORIAL_LEVEL_TWENTY_SIX,
   WORD_EDITORIAL_RELEASES,
   isWordEditorialBatch,
 } from "../src/main-course-word-editorial-releases";
@@ -138,6 +139,12 @@ it.each([
     counts: [112],
     releases: [WORD_EDITORIAL_LEVEL_TWENTY_FIVE],
   },
+  {
+    firstLevel: 26,
+    lastLevel: 26,
+    counts: [49],
+    releases: [WORD_EDITORIAL_LEVEL_TWENTY_SIX],
+  },
 ])(
   "releases levels $firstLevel–$lastLevel in exact, bilingual word selections",
   ({ firstLevel, lastLevel, counts, releases }) => {
@@ -168,7 +175,11 @@ it.each([
       expect(entry.meaningBlocks, entry.itemKey).toBeUndefined();
       expect(entry.exactMeaningAliases, entry.itemKey).toBeUndefined();
       expect(entry.readingAliases, entry.itemKey).toBeUndefined();
-      expect(entry.wordExampleCorrection, entry.itemKey).toBeUndefined();
+      if (firstLevel === 26 && entry.itemKey === "word:とび上がる:とびあがる") {
+        expect(entry.wordExampleCorrection, entry.itemKey).toBeDefined();
+      } else {
+        expect(entry.wordExampleCorrection, entry.itemKey).toBeUndefined();
+      }
       expect(Object.keys(entry.hints).sort()).toEqual(["MEANING", "READING"]);
       for (const { ru, en } of Object.values(entry.hints)) {
         expect(ru.trim().length, entry.itemKey).toBeGreaterThan(85);

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { registeredMainWordEditorialSlots } from "../src/main-course-word-editorial-entry";
+import { WORD_EDITORIAL_LEVEL_TWENTY_SIX } from "../src/main-course-word-editorial-releases";
 import {
   MAIN_COURSE_WORD_EXAMPLE_CORRECTIONS,
   MAIN_COURSE_WORD_EXAMPLE_CORRECTIONS_LEVELS_TWENTY_TWO_TWENTY_FIVE,
@@ -80,6 +81,13 @@ describe("published word example corrections", () => {
   it.each([
     { ...release, count: 6 },
     { ...MAIN_COURSE_WORD_EXAMPLE_CORRECTIONS_LEVELS_TWENTY_TWO_TWENTY_FIVE, count: 17 },
+    {
+      ...WORD_EDITORIAL_LEVEL_TWENTY_SIX.content,
+      entries: WORD_EDITORIAL_LEVEL_TWENTY_SIX.content.entries.filter(
+        ({ wordExampleCorrection }) => wordExampleCorrection !== undefined,
+      ),
+      count: 1,
+    },
   ])(
     "$version binds corrections to the original registered sentence",
     ({ entries, count, version }) => {
