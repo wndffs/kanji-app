@@ -7,6 +7,7 @@ export type WordEditorialBinding = {
   readonly expression: string;
   readonly reading: string;
   readonly primaryReading: string;
+  readonly jmdictEntryId?: string;
 };
 
 export async function assertPublishedWordEditorialBindings(
@@ -17,13 +18,16 @@ export async function assertPublishedWordEditorialBindings(
 
   const words = await db.word.findMany({
     where: { id: { in: bindings.map(({ targetId }) => targetId) } },
-    select: { id: true, expression: true, reading: true },
+    select: { id: true, expression: true, reading: true, jmdictEntryId: true },
   });
   const byId = new Map(words.map((word) => [word.id, word]));
-  for (const { itemKey, targetId, expression, reading } of bindings) {
+  for (const { itemKey, targetId, expression, reading, jmdictEntryId } of bindings) {
     const word = byId.get(targetId);
     if (word?.expression !== expression || word.reading !== reading) {
       throw new Error(`Editorial target no longer matches its course slot: ${itemKey}.`);
+    }
+    if (jmdictEntryId !== undefined && word.jmdictEntryId !== jmdictEntryId) {
+      throw new Error(`Editorial target no longer has the expected dictionary source: ${itemKey}.`);
     }
   }
 

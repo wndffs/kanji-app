@@ -16,12 +16,18 @@ export type EditorialMeaningAlias = {
   readonly reason: string;
 };
 
+export type EditorialReadingAliases = {
+  readonly jmdictEntryId: string;
+  readonly alternatives: readonly string[];
+};
+
 export type CourseEditorialEntry = {
   readonly itemKey: string;
   readonly hints: Partial<Record<SeedHintType, BilingualText>>;
   readonly referenceMeanings?: readonly BilingualText[];
   readonly meaningBlocks?: readonly EditorialMeaningBlock[];
   readonly exactMeaningAliases?: readonly EditorialMeaningAlias[];
+  readonly readingAliases?: EditorialReadingAliases;
 };
 
 export const STARTER_LESSON_EDITORIAL: {

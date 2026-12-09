@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { normalizeMeaning, validateAnswer } from "@kanji-srs/japanese";
 
 import type { MainCourseEditorialEntry } from "./main-course-editorial-entry";
-import { loadPublishedReviewMeaningCards } from "./published-review-meaning-cards";
+import { loadPublishedEditorialReviewCards } from "./published-editorial-review-cards";
 import type { EditorialMeaningBlock } from "./starter-lesson-editorial";
 
 function guard(
@@ -116,7 +116,7 @@ export async function planPublishedMeaningBlocks(
   if (new Set(itemIds).size !== targets.length) {
     throw new Error("Duplicate editorial meaning block target.");
   }
-  const cards = await loadPublishedReviewMeaningCards(db, itemIds);
+  const cards = await loadPublishedEditorialReviewCards(db, itemIds);
   return targets.flatMap((target) => {
     const matches = cards.filter(({ learningItemId }) => learningItemId === target.learningItemId);
     const card = matches[0];

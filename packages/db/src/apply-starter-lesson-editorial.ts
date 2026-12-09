@@ -80,6 +80,7 @@ import { FOUNDATION_COMPLETION_EDITORIAL } from "./foundation-level-two-editoria
 import { buildMainCourseContentBatches, type MainCourseKanjiContent } from "./main-course-content";
 import type { MainCourseEditorialEntry } from "./main-course-editorial-entry";
 import { planPublishedExactMeaningAliases } from "./published-exact-meaning-aliases";
+import { planPublishedWordReadingAliases } from "./published-word-reading-aliases";
 import {
   assertPublishedWordEditorialBindings,
   type WordEditorialBinding,
@@ -1117,6 +1118,9 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
             expression: expected.target.expression,
             reading: expected.target.reading,
             primaryReading: expected.reading,
+            ...(entry.readingAliases === undefined
+              ? {}
+              : { jmdictEntryId: entry.readingAliases.jmdictEntryId }),
           });
         } else {
           if (!(await matchesTarget(db, item.targetId, expected.target))) {
@@ -1180,6 +1184,26 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
         ];
       });
       const exactMeaningRows = await planPublishedExactMeaningAliases(db, exactMeaningTargets);
+      const readingAliasTargets = resolved.flatMap(({ item, entry }) => {
+        if (entry.readingAliases === undefined) return [];
+        const primaryReading = expectedSlots.get(entry.itemKey)?.reading;
+        if (
+          item.targetType !== "WORD" ||
+          primaryReading === undefined ||
+          entry.readingAliases.alternatives.length === 0
+        ) {
+          throw new Error(`Invalid editorial reading alias target: ${entry.itemKey}.`);
+        }
+        return [
+          {
+            learningItemId: item.id,
+            itemKey: entry.itemKey,
+            primaryReading,
+            alternatives: entry.readingAliases.alternatives,
+          },
+        ];
+      });
+      const readingAliasRows = await planPublishedWordReadingAliases(db, readingAliasTargets);
       const currentHints = await db.hint.findMany({
         where: { learningItemId: { in: resolved.map(({ item }) => item.id) } },
         select: {
@@ -1252,12 +1276,18 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
         ...(exactMeaningTargets.length === 0
           ? {}
           : { newExactMeaningAliases: exactMeaningRows.length }),
+        ...(readingAliasTargets.length === 0 ? {} : { newReadingAliases: readingAliasRows.length }),
         alreadyApplied: existing !== null,
       };
       if (existing !== null) {
         if (
           existing.status !== "SUCCESS" ||
-          hintRows.length + meaningRows.length + blockRows.length + exactMeaningRows.length !== 0
+          hintRows.length +
+            meaningRows.length +
+            blockRows.length +
+            exactMeaningRows.length +
+            readingAliasRows.length !==
+            0
         ) {
           throw new Error("Course editorial receipt no longer matches the stored content.");
         }
@@ -1268,8 +1298,8 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
       if (hintRows.length > 0) await db.hint.createMany({ data: hintRows });
       if (meaningRows.length > 0) await db.kanjiMeaning.createMany({ data: meaningRows });
       if (blockRows.length > 0) await db.blockedAnswer.createMany({ data: blockRows });
-      if (exactMeaningRows.length > 0)
-        await db.learningAnswer.createMany({ data: exactMeaningRows });
+      const answerRows = [...exactMeaningRows, ...readingAliasRows];
+      if (answerRows.length > 0) await db.learningAnswer.createMany({ data: answerRows });
       const run = await db.importRun.create({
         data: {
           dataSourceId: source.id,

@@ -31,6 +31,11 @@ export function wordNotes(
 
 export function registeredMainWordEditorialSlots(entries: readonly MainCourseWordEditorialEntry[]) {
   const keys = new Set(entries.map(({ itemKey }) => itemKey));
+  const readingSources = new Map(
+    entries.flatMap(({ itemKey, readingAliases }) =>
+      readingAliases ? [[itemKey, readingAliases.jmdictEntryId] as const] : [],
+    ),
+  );
   if (
     keys.size !== entries.length ||
     entries.some(({ itemKey, expression, reading }) => itemKey !== wordKey(expression, reading))
@@ -42,6 +47,10 @@ export function registeredMainWordEditorialSlots(entries: readonly MainCourseWor
       const { expression, reading, sortOrder } = word;
       const key = wordKey(expression, reading);
       if (!keys.has(key) || batch.courseSlug !== "japanese-ru-n2") return [];
+      const source = readingSources.get(key);
+      if (source !== undefined && word.jmdictEntryId !== source) {
+        throw new Error(`Word editorial reading source changed: ${key}.`);
+      }
       return [
         [
           key,

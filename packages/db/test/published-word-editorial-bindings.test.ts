@@ -55,7 +55,7 @@ describe("published word editorial bindings", () => {
     await assertPublishedWordEditorialBindings(db, bindings);
     expect(word.findMany).toHaveBeenCalledExactlyOnceWith({
       where: { id: { in: ["word-a", "word-b"] } },
-      select: { id: true, expression: true, reading: true },
+      select: { id: true, expression: true, reading: true, jmdictEntryId: true },
     });
     expect(learningAnswer.findMany).toHaveBeenCalledExactlyOnceWith({
       where: {
@@ -102,6 +102,14 @@ describe("published word editorial bindings", () => {
     await expect(assertPublishedWordEditorialBindings(db, bindings)).rejects.toThrow(
       "no longer teaches the expected reading: word:run:one",
     );
+  });
+
+  it("does not publish aliases against a replaced JMdict entry", async () => {
+    const { db, learningAnswer } = data();
+    await expect(
+      assertPublishedWordEditorialBindings(db, [{ ...bindings[0], jmdictEntryId: "jmdict:42" }]),
+    ).rejects.toThrow("no longer has the expected dictionary source");
+    expect(learningAnswer.findMany).not.toHaveBeenCalled();
   });
 
   it("does not query the word tables for a non-word release", async () => {

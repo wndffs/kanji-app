@@ -1,7 +1,7 @@
 import { normalizeMeaning, splitRussianMeaningList, validateAnswer } from "@kanji-srs/japanese";
 import type { Prisma } from "@prisma/client";
 
-import { loadPublishedReviewMeaningCards } from "./published-review-meaning-cards";
+import { loadPublishedEditorialReviewCards } from "./published-editorial-review-cards";
 import type { EditorialMeaningAlias } from "./starter-lesson-editorial";
 
 type AliasTarget = {
@@ -10,7 +10,7 @@ type AliasTarget = {
   readonly exactMeaningAliases: readonly EditorialMeaningAlias[];
 };
 type CurrentAnswers = Awaited<
-  ReturnType<typeof loadPublishedReviewMeaningCards>
+  ReturnType<typeof loadPublishedEditorialReviewCards>
 >[number]["answers"];
 
 export function planExactMeaningAliases(
@@ -86,7 +86,7 @@ export async function planPublishedExactMeaningAliases(
   if (new Set(itemIds).size !== targets.length) {
     throw new Error("Duplicate editorial exact meaning alias target.");
   }
-  const cards = await loadPublishedReviewMeaningCards(db, itemIds);
+  const cards = await loadPublishedEditorialReviewCards(db, itemIds);
   return targets.flatMap((target) => {
     const matches = cards.filter(({ learningItemId }) => learningItemId === target.learningItemId);
     const card = matches[0];

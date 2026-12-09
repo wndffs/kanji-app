@@ -1,22 +1,23 @@
 import type { Prisma } from "@prisma/client";
 
-export function loadPublishedReviewMeaningCards(
+export function loadPublishedEditorialReviewCards(
   db: Pick<Prisma.TransactionClient, "learningCard">,
   itemIds: readonly string[],
+  kind: "MEANING" | "READING" = "MEANING",
 ) {
   return db.learningCard.findMany({
     where: {
       learningItemId: { in: [...itemIds] },
       cardType: "REVIEW",
-      promptType: "MEANING",
-      answerType: "MEANING",
+      promptType: kind,
+      answerType: kind,
       locale: "ru-RU",
     },
     select: {
       id: true,
       learningItemId: true,
       answers: {
-        where: { answerKind: "MEANING" },
+        where: { answerKind: kind },
         select: {
           text: true,
           normalizedText: true,
