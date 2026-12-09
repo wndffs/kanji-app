@@ -1,7 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import {
-  parseCourseLevelPassPolicy,
   primaryTaughtReadingCards,
   Prisma,
   resolvePrimaryTaughtReading,
@@ -12,7 +11,6 @@ import { formatKanjiJlptLevel } from "@kanji-srs/shared";
 import { resolveCurrentCourseId } from "../courses/current-course";
 import { kanjiReadingOrderBy } from "../database/kanji-reading-order";
 import { PrismaService } from "../database/prisma.service";
-import { loadPublishedLessonCardIds } from "../lessons/lessons.repository";
 import {
   leechRecentReviewSelect,
   leechStateWhere,
@@ -20,7 +18,11 @@ import {
   type LeechReviewAnswerRow,
 } from "../reviews/leech-signals";
 import {
-  type DashboardCourseItemProgressRecord,
+  attachDashboardCourseProgress,
+  DashboardCourseCatalogCache,
+  readDashboardCourseCatalog,
+} from "./dashboard-course-catalog";
+import {
   type DashboardCourseProgressRecord,
   type DashboardLeechSignalRecord,
   type DashboardKanaProgressRecord,
@@ -41,8 +43,8 @@ export abstract class DashboardRepository {
     readonly externalPrerequisiteCardIds: ReadonlyMap<string, readonly string[]>;
     readonly currentCourse: DashboardCourseProgressRecord | null;
     readonly unlockEvents: readonly DashboardUnlockEventRecord[];
+    readonly lessonProgress: readonly DashboardLessonProgressRecord[];
   }>;
-  abstract listLessonProgress(userId: string): Promise<readonly DashboardLessonProgressRecord[]>;
   abstract listKanaProgress(userId: string): Promise<readonly DashboardKanaProgressRecord[]>;
   abstract hasCompletedReviewSession(userId: string): Promise<boolean>;
   abstract countDueReviews(userId: string, now: Date): Promise<number>;
@@ -150,6 +152,7 @@ type SrsSpreadCountRow = {
 type LessonProgressRow = {
   readonly stageIndex: number;
   readonly createdAt: Date;
+  readonly burnedAt: Date | null;
   readonly learningCardId: string;
   readonly learningCard: {
     readonly learningItemId: string;
@@ -247,32 +250,60 @@ const dashboardActivityStateSelect = {
 
 @Injectable()
 export class PrismaDashboardRepository extends DashboardRepository {
+  private readonly catalogCache = new DashboardCourseCatalogCache();
+
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {
     super();
   }
 
   async loadCourseData(userId: string) {
-    const courseId = await resolveCurrentCourseId(this.prisma.db, userId);
-    const empty = {
-      lessonItems: [],
-      currentCourse: null,
-      unlockEvents: [],
-      externalPrerequisiteCardIds: new Map<string, readonly string[]>(),
-    };
-    if (courseId === null) return empty;
-    const [data, unlockEvents] = await Promise.all([
-      this.loadCurrentCourse(userId, courseId),
-      this.listLatestUnlockEvents(userId, courseId),
+    const [selected, lessonProgress] = await Promise.all([
+      this.loadSelectedCourse(userId),
+      this.listLessonProgress(userId),
     ]);
-    return data === null ? empty : { ...data, unlockEvents };
+    if (selected === null) {
+      return {
+        lessonItems: [],
+        currentCourse: null,
+        unlockEvents: [],
+        externalPrerequisiteCardIds: new Map<string, readonly string[]>(),
+        lessonProgress,
+      };
+    }
+
+    const { catalog, completions, unlockEvents } = selected;
+    return {
+      lessonItems: catalog.lessonItems,
+      currentCourse: attachDashboardCourseProgress(catalog, lessonProgress, completions),
+      unlockEvents,
+      externalPrerequisiteCardIds: catalog.externalPrerequisiteCardIds,
+      lessonProgress,
+    };
   }
 
-  async listLessonProgress(userId: string): Promise<readonly DashboardLessonProgressRecord[]> {
+  private async loadSelectedCourse(userId: string) {
+    const courseId = await resolveCurrentCourseId(this.prisma.db, userId);
+    if (courseId === null) return null;
+    const [catalog, completions, unlockEvents] = await Promise.all([
+      this.catalogCache.get(courseId, () => readDashboardCourseCatalog(this.prisma.db, courseId)),
+      this.prisma.db.userCourseLevelCompletion.findMany({
+        where: { userId, courseLevel: { courseId } },
+        select: { courseLevelId: true, completedAt: true },
+      }),
+      this.listLatestUnlockEvents(userId, courseId),
+    ]);
+    return catalog === null ? null : { catalog, completions, unlockEvents };
+  }
+
+  private async listLessonProgress(
+    userId: string,
+  ): Promise<readonly DashboardLessonProgressRecord[]> {
     const states = (await this.prisma.db.userSrsState.findMany({
       where: { userId },
       select: {
         stageIndex: true,
         createdAt: true,
+        burnedAt: true,
         learningCardId: true,
         learningCard: {
           select: {
@@ -287,6 +318,7 @@ export class PrismaDashboardRepository extends DashboardRepository {
       learningCardId: state.learningCardId,
       stageIndex: state.stageIndex,
       createdAt: state.createdAt,
+      burnedAt: state.burnedAt,
     }));
   }
 
@@ -739,139 +771,6 @@ export class PrismaDashboardRepository extends DashboardRepository {
     }));
   }
 
-  private async loadCurrentCourse(userId: string, courseId: string) {
-    const enrollment = await this.prisma.db.userEnrollment.findFirst({
-      where: {
-        userId,
-        courseId,
-        status: "ACTIVE",
-        course: {
-          status: "PUBLISHED",
-        },
-      },
-      select: {
-        course: {
-          select: {
-            id: true,
-            titleRu: true,
-            levels: {
-              orderBy: { levelNumber: "asc" },
-              select: {
-                id: true,
-                levelNumber: true,
-                passPolicyJson: true,
-                completions: {
-                  where: { userId },
-                  select: { completedAt: true },
-                  take: 1,
-                },
-                items: {
-                  where: { learningItem: { status: "PUBLISHED" } },
-                  orderBy: { sortOrder: "asc" },
-                  select: {
-                    sortOrder: true,
-                    learningItem: {
-                      select: {
-                        id: true,
-                        kind: true,
-                        dependencies: {
-                          where: { dependencyType: "PREREQUISITE" },
-                          select: { prerequisiteItemId: true, requiredStage: true },
-                          orderBy: { prerequisiteItemId: "asc" },
-                        },
-                        cards: {
-                          select: {
-                            id: true,
-                            promptType: true,
-                            srsStates: {
-                              where: { userId },
-                              select: { stageIndex: true, burnedAt: true },
-                            },
-                          },
-                          orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-      orderBy: [{ startedAt: "asc" }, { id: "asc" }],
-    });
-
-    if (enrollment === null) {
-      return null;
-    }
-
-    const lessonItems: DashboardLessonItemRecord[] = [];
-    const listeningItemIds = new Set<string>();
-    const currentCourse: DashboardCourseProgressRecord = {
-      id: enrollment.course.id,
-      title: enrollment.course.titleRu,
-      levels: enrollment.course.levels.map((level) => ({
-        id: level.id,
-        levelNumber: level.levelNumber,
-        passPolicy: parseCourseLevelPassPolicy(level.passPolicyJson),
-        completedAt: level.completions[0]?.completedAt ?? null,
-        items: level.items.map(({ learningItem, sortOrder }) => {
-          const { id, kind, cards, dependencies } = learningItem;
-          const cardIds = cards.map((card) => card.id);
-          if (cards.some((card) => card.promptType === "LISTENING")) listeningItemIds.add(id);
-          lessonItems.push({
-            id,
-            cardIds,
-            sortOrder,
-            courseId,
-            courseLevelNumber: level.levelNumber,
-            dependencies: dependencies.map(({ prerequisiteItemId, requiredStage }) => ({
-              prerequisiteItemId,
-              requiredStage: requiredStage ?? 1,
-            })),
-          });
-          return {
-            id,
-            itemType: toDashboardItemKind(kind),
-            cardIds,
-            startedCardIds: cards.filter((card) => card.srsStates.length > 0).map(({ id }) => id),
-            burnedCardIds: cards
-              .filter((card) => card.srsStates.some((state) => state.burnedAt !== null))
-              .map(({ id }) => id),
-            cardStages: cards.map(({ id: cardId, srsStates }) => ({
-              cardId,
-              stageIndex: srsStates[0]?.stageIndex ?? null,
-            })),
-          };
-        }),
-      })),
-    };
-    const courseItemIds = new Set(lessonItems.map(({ id }) => id));
-    const externalIds = new Set<string>();
-    for (const { dependencies } of lessonItems) {
-      for (const { prerequisiteItemId } of dependencies) {
-        if (!courseItemIds.has(prerequisiteItemId)) externalIds.add(prerequisiteItemId);
-      }
-    }
-    const eligibleCardIds = await loadPublishedLessonCardIds(this.prisma.db, [
-      ...externalIds,
-      ...listeningItemIds,
-    ]);
-    const externalPrerequisiteCardIds = new Map(
-      [...externalIds].map((id) => [id, eligibleCardIds.get(id) ?? []]),
-    );
-    return {
-      lessonItems: lessonItems.map((item) =>
-        listeningItemIds.has(item.id)
-          ? { ...item, cardIds: eligibleCardIds.get(item.id) ?? [] }
-          : item,
-      ),
-      currentCourse,
-      externalPrerequisiteCardIds,
-    };
-  }
-
   async countRecentReviewResults(
     userId: string,
     since: Date,
@@ -1220,21 +1119,6 @@ function getSrsSpreadCount(
 
 function srsSpreadCountKey(srsSystemId: string, stageIndex: number, itemKind: string): string {
   return `${srsSystemId}:${stageIndex}:${itemKind}`;
-}
-
-function toDashboardItemKind(kind: string): DashboardCourseItemProgressRecord["itemType"] {
-  switch (kind) {
-    case "COMPONENT":
-      return "component";
-    case "KANJI":
-      return "kanji";
-    case "WORD":
-      return "word";
-    case "SENTENCE":
-      return "sentence";
-    default:
-      throw new Error(`Unsupported learning item kind: ${kind}`);
-  }
 }
 
 function dashboardLocalizedText(

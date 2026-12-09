@@ -164,3 +164,39 @@ parallel. This trades that path's concurrency for zero unnecessary graph reads
 on exhausted days; no positive-path or full-scale latency improvement is claimed.
 The 53 focused lesson/dashboard tests and API typecheck passed. Production
 latency and the still-unbounded positive-path graph remain separate work.
+
+## Full-Course Dashboard Baseline: 2026-12-10
+
+A direct production API check on Render revision `44c1d2f` enrolled one
+disposable account in the full main course. It made five sequential dashboard
+requests over one network path, after the API was already responding.
+
+| Measurement | Minimum | Median | Maximum |
+| ----------- | ------: | -----: | ------: |
+| Dashboard round trip | 7,910 ms | 8,390 ms | 10,032 ms |
+| Dashboard primary work | 7,320 ms | 7,904 ms | 9,439 ms |
+| Dashboard hydration | 194 ms | 270 ms | 393 ms |
+| Authentication | 7 ms | 10 ms | 13 ms |
+
+The JSON response was 6,311 bytes in each sample. API `/health` took 124–279 ms.
+An initial `/ready` was 1,970 ms; its immediate repeat was 153 ms, but the
+readiness endpoint itself has a short cache. Neither observation proves a
+database wake-up delay. The warm dashboard slowdown was independently
+reproducible, and the seven-second UI message did not identify its cause.
+This is one fresh account, not a loaded review history or p95 measure.
+
+The dashboard optimization caches only the published course graph for two
+minutes, with a maximum of three courses per API instance. Course selection,
+active enrollment, completion and card state stay request-scoped. The same
+fresh card states feed both lesson availability and course progress. Failure
+does not poison the cache. An updated graph is visible after the short TTL;
+lesson and review eligibility checks remain authoritative and uncached by this
+change. The `course` phase in `Server-Timing` covers the course/progress path
+and overlaps the other work in `primary`; do not add those durations.
+
+Render's [free instance idle policy](https://render.com/docs/free#spinning-down-on-idle)
+is a separate source of first-visit delay. Billing changes are not part of this
+release. Pay for always-on API compute only if idle cold starts remain a
+problem after measuring the optimized route. Consider paid Postgres only if
+later observations isolate database wake-up, saturation or quota as a separate
+bottleneck.

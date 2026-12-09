@@ -62,7 +62,7 @@ export class DashboardService {
 
   async getDashboard(
     user: CurrentUserDto,
-    recordTiming?: (phase: "primary" | "hydrate", durationMs: number) => void,
+    recordTiming?: (phase: "course" | "primary" | "hydrate", durationMs: number) => void,
   ): Promise<DashboardDto> {
     const primaryStartedAt = performance.now();
     const now = new Date();
@@ -71,8 +71,7 @@ export class DashboardService {
     const forecastHorizonEnd = addDays(now, FORECAST_HORIZON_DAYS);
     const activityTimezone = resolveTimezone(user.settings.timezone);
     const [
-      { lessonItems, currentCourse, unlockEvents, externalPrerequisiteCardIds },
-      lessonProgress,
+      { lessonItems, currentCourse, unlockEvents, externalPrerequisiteCardIds, lessonProgress },
       kanaProgress,
       firstReviewCompleted,
       dueReviews,
@@ -85,8 +84,10 @@ export class DashboardService {
       recentMistakes,
       recentBurned,
     ] = await Promise.all([
-      this.dashboardRepository.loadCourseData(user.id),
-      this.dashboardRepository.listLessonProgress(user.id),
+      this.dashboardRepository.loadCourseData(user.id).then((course) => {
+        recordTiming?.("course", performance.now() - primaryStartedAt);
+        return course;
+      }),
       this.dashboardRepository.listKanaProgress(user.id),
       this.dashboardRepository.hasCompletedReviewSession(user.id),
       this.dashboardRepository.countDueReviews(user.id, now),

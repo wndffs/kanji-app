@@ -50,38 +50,50 @@ describe("PrismaDashboardRepository", () => {
       { id: "new", learningItemId: "item", promptType: "READING" },
     ]);
     const findFirst = vi.fn().mockResolvedValue({
-      course: {
-        id: "course-main",
-        titleRu: "Main",
-        levels: [
-          {
-            id: "level",
-            levelNumber: 4,
-            passPolicyJson: null,
-            completions: [{ completedAt: NOW }],
-            items: [
-              {
-                sortOrder: 2,
-                learningItem: {
-                  id: "item",
-                  kind: "KANJI",
-                  dependencies: [{ prerequisiteItemId: "prereq", requiredStage: null }],
-                  cards: [
-                    { id: "done", srsStates: [{ stageIndex: 9, burnedAt: NOW }] },
-                    { id: "new", srsStates: [] },
-                    { id: "unavailable-audio", promptType: "LISTENING", srsStates: [] },
-                  ],
-                },
+      id: "course-main",
+      titleRu: "Main",
+      levels: [
+        {
+          id: "level",
+          levelNumber: 4,
+          passPolicyJson: null,
+          items: [
+            {
+              sortOrder: 2,
+              learningItem: {
+                id: "item",
+                kind: "KANJI",
+                dependencies: [{ prerequisiteItemId: "prereq", requiredStage: null }],
+                cards: [
+                  { id: "done", promptType: "MEANING" },
+                  { id: "new", promptType: "READING" },
+                  { id: "unavailable-audio", promptType: "LISTENING" },
+                ],
               },
-            ],
-          },
-        ],
-      },
+            },
+          ],
+        },
+      ],
     });
+    const findStates = vi.fn().mockResolvedValue([
+      {
+        stageIndex: 9,
+        burnedAt: NOW,
+        createdAt: NOW,
+        learningCardId: "done",
+        learningCard: { learningItemId: "item" },
+      },
+    ]);
+    const findCompletions = vi
+      .fn()
+      .mockResolvedValue([{ courseLevelId: "level", completedAt: NOW }]);
     const repository = new PrismaDashboardRepository({
       db: {
         userSettings: { findUnique: vi.fn().mockResolvedValue({ currentCourseId: null }) },
-        userEnrollment: { findMany, findFirst },
+        userEnrollment: { findMany },
+        course: { findFirst },
+        userSrsState: { findMany: findStates },
+        userCourseLevelCompletion: { findMany: findCompletions },
         userUnlockEvent: { findFirst: vi.fn().mockResolvedValue(null) },
         learningCard: { findMany: loadCards },
       },
@@ -124,40 +136,30 @@ describe("PrismaDashboardRepository", () => {
     });
     expect(findMany).toHaveBeenCalledTimes(1);
     expect(findFirst).toHaveBeenCalledTimes(1);
+    expect(findStates).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        where: { userId: "user-1" },
+        select: expect.objectContaining({ stageIndex: true, burnedAt: true }),
+      }),
+    );
+    expect(findCompletions).toHaveBeenCalledExactlyOnceWith({
+      where: { userId: "user-1", courseLevel: { courseId: "course-main" } },
+      select: { courseLevelId: true, completedAt: true },
+    });
 
     expect(findFirst.mock.calls[0]?.[0]).toMatchObject({
-      where: {
-        userId: "user-1",
-        courseId: "course-main",
-        status: "ACTIVE",
-        course: { status: "PUBLISHED" },
-      },
+      where: { id: "course-main", status: "PUBLISHED" },
       select: {
-        course: {
+        levels: {
           select: {
-            levels: {
+            items: {
+              where: { learningItem: { status: "PUBLISHED" } },
               select: {
-                completions: {
-                  where: { userId: "user-1" },
-                  select: { completedAt: true },
-                },
-                items: {
-                  where: { learningItem: { status: "PUBLISHED" } },
+                learningItem: {
                   select: {
-                    learningItem: {
-                      select: {
-                        kind: true,
-                        dependencies: { where: { dependencyType: "PREREQUISITE" } },
-                        cards: {
-                          select: {
-                            srsStates: {
-                              where: { userId: "user-1" },
-                              select: { stageIndex: true, burnedAt: true },
-                            },
-                          },
-                        },
-                      },
-                    },
+                    kind: true,
+                    dependencies: { where: { dependencyType: "PREREQUISITE" } },
+                    cards: { select: { id: true, promptType: true } },
                   },
                 },
               },
@@ -405,6 +407,7 @@ describe("DashboardService", () => {
       currentCourse: null,
       unlockEvents: [],
       externalPrerequisiteCardIds: new Map(),
+      lessonProgress: [],
     });
     await pending;
   });
@@ -415,12 +418,14 @@ describe("DashboardService", () => {
       ...createLessonItem("word", 1),
       dependencies: [{ prerequisiteItemId: "external-kanji", requiredStage: 5 }],
     };
-    vi.spyOn(repository, "loadCourseData").mockResolvedValue({
+    const loadCourseData = repository.loadCourseData.bind(repository);
+    vi.spyOn(repository, "loadCourseData").mockImplementation(async (userId) => ({
+      ...(await loadCourseData(userId)),
       lessonItems: [lesson],
       currentCourse: null,
       unlockEvents: [],
       externalPrerequisiteCardIds: new Map([["external-kanji", ["meaning", "reading"]]]),
-    });
+    }));
     const progress = { userId: "owner", learningItemId: "external-kanji", createdAt: NOW };
     repository.addLessonProgress({ ...progress, learningCardId: "meaning", stageIndex: 5 });
     await expect(service.getDashboard(createUser("owner"))).resolves.toMatchObject({
@@ -1158,19 +1163,16 @@ class InMemoryDashboardRepository extends DashboardRepository {
   }[] = [];
   private course: DashboardCourseProgressRecord | null = null;
 
-  async loadCourseData(_userId: string): ReturnType<DashboardRepository["loadCourseData"]> {
+  async loadCourseData(userId: string): ReturnType<DashboardRepository["loadCourseData"]> {
     return {
       lessonItems: this.lessonItems,
       currentCourse: this.course,
       unlockEvents: this.unlockEvents,
       externalPrerequisiteCardIds: new Map<string, readonly string[]>(),
+      lessonProgress: this.lessonProgress
+        .filter((record) => record.userId === userId)
+        .map(({ userId: _userId, burnedAt = null, ...record }) => ({ ...record, burnedAt })),
     };
-  }
-
-  async listLessonProgress(userId: string): Promise<readonly DashboardLessonProgressRecord[]> {
-    return this.lessonProgress
-      .filter((record) => record.userId === userId)
-      .map(({ userId: _userId, ...record }) => record);
   }
 
   async listKanaProgress(userId: string): Promise<readonly DashboardKanaProgressRecord[]> {
@@ -1382,8 +1384,9 @@ type InMemoryDashboardSrsStateRecord = DashboardSrsStateRecord & {
   readonly item: DashboardLeechSignalRecord["item"];
 };
 
-type InMemoryDashboardLessonProgressRecord = DashboardLessonProgressRecord & {
+type InMemoryDashboardLessonProgressRecord = Omit<DashboardLessonProgressRecord, "burnedAt"> & {
   readonly userId: string;
+  readonly burnedAt?: Date | null;
 };
 
 type InMemoryDashboardKanaProgressRecord = DashboardKanaProgressRecord & {

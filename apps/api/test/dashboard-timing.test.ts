@@ -7,6 +7,7 @@ it("returns numeric dashboard phases without exposing user data in timing header
   const data = { user: { id: "private-owner" } };
   const service = {
     getDashboard: vi.fn(async (_user, record) => {
+      record("course", 22.1);
       record("primary", 31.25);
       record("hydrate", 8);
       return data;
@@ -22,7 +23,7 @@ it("returns numeric dashboard phases without exposing user data in timing header
   const [name, value] = response.setHeader.mock.calls[0]!;
   expect(name).toBe("Server-Timing");
   expect(value).toMatch(
-    /^auth;dur=12\.4, primary;dur=31\.3, hydrate;dur=8\.0, dashboard;dur=\d+\.\d$/,
+    /^auth;dur=12\.4, course;dur=22\.1, primary;dur=31\.3, hydrate;dur=8\.0, dashboard;dur=\d+\.\d$/,
   );
   expect(value).not.toContain("private-owner");
 });

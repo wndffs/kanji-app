@@ -44,6 +44,7 @@ export type DashboardLessonProgressRecord = {
   readonly learningCardId: string;
   readonly stageIndex: number;
   readonly createdAt: Date;
+  readonly burnedAt: Date | null;
 };
 
 export type DashboardKanaProgressRecord = {
