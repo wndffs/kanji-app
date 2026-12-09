@@ -9,6 +9,7 @@ import { buildMainCourseWordBatches } from "../src/main-course-word-content";
 import { registeredMainWordEditorialSlots } from "../src/main-course-word-editorial-entry";
 import {
   NEXT_WORD_EDITORIAL_RELEASES,
+  WORD_EDITORIAL_LEVELS_TEN_TO_FOURTEEN,
   WORD_EDITORIAL_RELEASES,
   isWordEditorialBatch,
 } from "../src/main-course-word-editorial-releases";
@@ -82,49 +83,67 @@ describe("reviewed early vocabulary notes", () => {
   });
 });
 
-it("releases levels 6–9 in bounded, exact, bilingual word selections", () => {
-  const expected = buildMainCourseWordBatches()
-    .filter(({ levelNumber }) => levelNumber >= 6 && levelNumber <= 9)
-    .flatMap(({ levelNumber, words }) => words.map((word) => ({ ...word, levelNumber })))
-    .sort((a, b) => a.levelNumber - b.levelNumber || a.sortOrder - b.sortOrder);
-  const releases = Object.entries(NEXT_WORD_EDITORIAL_RELEASES);
-  expect(releases.map(([, { content }]) => content.entries.length)).toEqual([30, 33, 26, 46, 8]);
-  const entries = releases.flatMap(([, { content }]) => content.entries);
-  const slots = registeredMainWordEditorialSlots(entries);
-  expect(entries).toHaveLength(143);
-  expect(
-    entries.map(({ expression, reading, itemKey }) => {
-      const slot = slots.get(itemKey);
-      return [expression, reading, slot?.levelNumber, slot?.sortOrder];
-    }),
-  ).toEqual(
-    expected.map(({ expression, reading, levelNumber, sortOrder }) => [
-      expression,
-      reading,
-      levelNumber,
-      sortOrder,
-    ]),
-  );
-  for (const [index, entry] of entries.entries()) {
-    const word = expected[index]!;
-    expect(entry.referenceMeanings, entry.itemKey).toBeUndefined();
-    expect(entry.meaningBlocks, entry.itemKey).toBeUndefined();
-    expect(Object.keys(entry.hints).sort()).toEqual(["MEANING", "READING"]);
-    for (const { ru, en } of Object.values(entry.hints)) {
-      expect(ru.trim().length, entry.itemKey).toBeGreaterThan(85);
-      expect(en.trim().length, entry.itemKey).toBeGreaterThan(85);
-      expect(ru, entry.itemKey).toMatch(/\p{Script=Cyrillic}/u);
-      expect(en, entry.itemKey).toMatch(/\p{Script=Latin}/u);
-      expect(en, entry.itemKey).not.toMatch(/\p{Script=Cyrillic}/u);
-    }
-    for (const reading of [word.reading, ...(word.acceptedReadings ?? [])]) {
-      for (const locale of ["ru", "en"] as const) {
-        expect(entry.hints.READING?.[locale].replace(/[・\s+]/gu, ""), entry.itemKey).toContain(
-          reading,
-        );
+it.each([
+  {
+    firstLevel: 6,
+    lastLevel: 9,
+    counts: [30, 33, 26, 46, 8],
+    releases: Object.values(NEXT_WORD_EDITORIAL_RELEASES),
+  },
+  {
+    firstLevel: 10,
+    lastLevel: 14,
+    counts: [142],
+    releases: [WORD_EDITORIAL_LEVELS_TEN_TO_FOURTEEN],
+  },
+])(
+  "releases levels $firstLevel–$lastLevel in exact, bilingual word selections",
+  ({ firstLevel, lastLevel, counts, releases }) => {
+    const expected = buildMainCourseWordBatches()
+      .filter(({ levelNumber }) => levelNumber >= firstLevel && levelNumber <= lastLevel)
+      .flatMap(({ levelNumber, words }) => words.map((word) => ({ ...word, levelNumber })))
+      .sort((a, b) => a.levelNumber - b.levelNumber || a.sortOrder - b.sortOrder);
+    expect(releases.map(({ content }) => content.entries.length)).toEqual(counts);
+    const entries = releases.flatMap(({ content }) => content.entries);
+    const slots = registeredMainWordEditorialSlots(entries);
+    expect(entries).toHaveLength(expected.length);
+    expect(
+      entries.map(({ expression, reading, itemKey }) => {
+        const slot = slots.get(itemKey);
+        return [expression, reading, slot?.levelNumber, slot?.sortOrder];
+      }),
+    ).toEqual(
+      expected.map(({ expression, reading, levelNumber, sortOrder }) => [
+        expression,
+        reading,
+        levelNumber,
+        sortOrder,
+      ]),
+    );
+    for (const [index, entry] of entries.entries()) {
+      const word = expected[index]!;
+      expect(entry.referenceMeanings, entry.itemKey).toBeUndefined();
+      expect(entry.meaningBlocks, entry.itemKey).toBeUndefined();
+      expect(Object.keys(entry.hints).sort()).toEqual(["MEANING", "READING"]);
+      for (const { ru, en } of Object.values(entry.hints)) {
+        expect(ru.trim().length, entry.itemKey).toBeGreaterThan(85);
+        expect(en.trim().length, entry.itemKey).toBeGreaterThan(85);
+        expect(ru, entry.itemKey).toMatch(/\p{Script=Cyrillic}/u);
+        expect(en, entry.itemKey).toMatch(/\p{Script=Latin}/u);
+        expect(en, entry.itemKey).not.toMatch(/\p{Script=Cyrillic}/u);
+      }
+      for (const reading of [word.reading, ...(word.acceptedReadings ?? [])]) {
+        for (const locale of ["ru", "en"] as const) {
+          expect(entry.hints.READING?.[locale].replace(/[・\s+]/gu, ""), entry.itemKey).toContain(
+            reading,
+          );
+        }
       }
     }
-  }
+  },
+);
+
+it("keeps unique selectors for all note releases", () => {
   const versions = Object.values(WORD_EDITORIAL_RELEASES).map(({ content }) => content.version);
   expect(new Set(versions).size).toBe(versions.length);
   for (const [batch, { content }] of Object.entries(WORD_EDITORIAL_RELEASES)) {

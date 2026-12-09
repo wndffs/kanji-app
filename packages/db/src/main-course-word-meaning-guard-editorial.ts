@@ -77,3 +77,44 @@ export const MAIN_COURSE_WORD_MEANING_GUARD_EDITORIAL = {
     ),
   ],
 } as const;
+
+export const MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP = {
+  version: "main-course-word-meaning-guard-editorial-02",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    guard("白", "しろ", ru("белый свет", "White light is not the name of the color itself.")),
+    guard("校長", "こうちょう", en("school principle", "A principle is a rule, not a principal.")),
+    guard("押印", "おういん", ru("представление печати", "Presenting a seal is not affixing it.")),
+    guard(
+      "相談",
+      "そうだん",
+      en("consolation", "Consoling someone does not mean consulting them."),
+    ),
+    guard("借りる", "かりる", en("to burrow", "Burrowing is not borrowing.")),
+    guard(
+      "記す",
+      "しるす",
+      en("to tone down", "Reducing intensity is not writing something down."),
+    ),
+    guard(
+      "株価",
+      "かぶか",
+      en("share prize", "A prize is an award, not the price of a share."),
+      en("stock prize", "A prize is an award, not the price of stock."),
+    ),
+    guard(
+      "生きかえる",
+      "いきかえる",
+      en("to relive", "Experiencing something again is not coming back to life."),
+      en("to feel alone again", "Feeling alone again is not feeling revived."),
+    ),
+    guard("極める", "きわめる", en("to muster", "Gathering something is not mastering a skill.")),
+    guard(
+      "厚生年金",
+      "こうせいねんきん",
+      en("employers’ pension", "Employees' Pension Insurance is for employees, not employers."),
+    ),
+    guard("本書", "ほんしょ", en("the present value", "A value is not a book or volume.")),
+    guard("高音", "こうおん", ru("высокая норма", "A high standard does not denote a high note.")),
+  ],
+} as const;

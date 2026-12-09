@@ -79,6 +79,10 @@ import { FOUNDATION_LEVEL_TWELVE_EDITORIAL } from "./foundation-level-twelve-edi
 import { FOUNDATION_COMPLETION_EDITORIAL } from "./foundation-level-two-editorial";
 import { buildMainCourseContentBatches, type MainCourseKanjiContent } from "./main-course-content";
 import type { MainCourseEditorialEntry } from "./main-course-editorial-entry";
+import {
+  assertPublishedWordEditorialBindings,
+  type WordEditorialBinding,
+} from "./published-word-editorial-bindings";
 import { STARTER_LESSON_EDITORIAL, type CourseEditorialEntry } from "./starter-lesson-editorial";
 
 const STARTER_SOURCE = "Kanji SRS bootstrap seed";
@@ -1086,6 +1090,7 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
       const meaningRows: Prisma.KanjiMeaningCreateManyInput[] = [];
       const seen = new Set<string>();
       const resolved = [];
+      const wordBindings: WordEditorialBinding[] = [];
       for (const entry of content.entries) {
         const expected = expectedSlots.get(entry.itemKey);
         const levels = course.levels.find(
@@ -1099,33 +1104,49 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
           slots?.length !== 1 ||
           item?.status !== "PUBLISHED" ||
           item.kind !== expected.target.kind ||
-          item.targetType !== expected.target.kind ||
-          !(await matchesTarget(db, item.targetId, expected.target))
+          item.targetType !== expected.target.kind
         ) {
           throw new Error(`Editorial target no longer matches its course slot: ${entry.itemKey}.`);
         }
-        if (
-          expected.reading !== undefined &&
-          !(await db.learningAnswer.findFirst({
-            where: {
-              learningCard: {
-                learningItemId: item.id,
-                answerType: "READING",
-                promptType: "READING",
+        if (expected.target.kind === "WORD" && expected.reading !== undefined) {
+          wordBindings.push({
+            itemKey: entry.itemKey,
+            learningItemId: item.id,
+            targetId: item.targetId,
+            expression: expected.target.expression,
+            reading: expected.target.reading,
+            primaryReading: expected.reading,
+          });
+        } else {
+          if (!(await matchesTarget(db, item.targetId, expected.target))) {
+            throw new Error(
+              `Editorial target no longer matches its course slot: ${entry.itemKey}.`,
+            );
+          }
+          if (
+            expected.reading !== undefined &&
+            !(await db.learningAnswer.findFirst({
+              where: {
+                learningCard: {
+                  learningItemId: item.id,
+                  answerType: "READING",
+                  promptType: "READING",
+                },
+                isPrimary: true,
+                normalizedText: expected.reading,
               },
-              isPrimary: true,
-              normalizedText: expected.reading,
-            },
-            select: { id: true },
-          }))
-        ) {
-          throw new Error(
-            `Editorial target no longer teaches the expected reading: ${entry.itemKey}.`,
-          );
+              select: { id: true },
+            }))
+          ) {
+            throw new Error(
+              `Editorial target no longer teaches the expected reading: ${entry.itemKey}.`,
+            );
+          }
         }
         seen.add(entry.itemKey);
         resolved.push({ item, entry });
       }
+      await assertPublishedWordEditorialBindings(db, wordBindings);
 
       const meaningBlockTargets = resolved.flatMap(({ item, entry }) => {
         if (entry.meaningBlocks === undefined) return [];

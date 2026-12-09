@@ -1,0 +1,72 @@
+import { wordNotes } from "./main-course-word-editorial-entry";
+
+export const MAIN_COURSE_LEVEL_THIRTEEN_WORD_EDITORIAL = {
+  version: "main-course-level-thirteen-word-editorial-01",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    wordNotes(
+      "誕生日",
+      "たんじょうび",
+      "誕生日 — день рождения. 今日は母の誕生日だ значит, что сегодня у мамы день рождения. В отличие от 生年月日, обычно речь о дне, который отмечают каждый год, а не о полной дате с годом.",
+      "誕生日 means a birthday. 今日は母の誕生日だ says it is the speaker's mother's birthday today. Unlike 生年月日, it usually names the occasion, not a full date with a birth year.",
+      "В 誕生日（たんじょうび） сначала прочитай 誕生（たんじょう, рождение）, затем добавь звонкое び. Маленькая ょ и следующая う принадлежат じょう, не концу слова.",
+      "Read 誕生（たんじょう, birth） and add voiced び to make たんじょうび. The small ょ and the following う belong to じょう, not to the ending.",
+    ),
+    wordNotes(
+      "泉",
+      "いずみ",
+      "泉 — природный источник, где вода выходит из земли. 森の奥に泉がある указывает на родник в глубине леса; о температуре этой воды ничего не сказано.",
+      "泉 is a natural spring where water emerges from the ground. 森の奥に泉がある locates a spring deep in the forest without saying whether it is warm or cold.",
+      "В лесном примере отдельное 泉 читается いずみ, со звонкой ず. В 温泉（おんせん, горячий источник） тот же знак звучит иначе, せん.",
+      "The standalone noun in the forest example is いずみ, with voiced ず. In 温泉（おんせん, hot spring）, the same kanji instead contributes せん.",
+    ),
+    wordNotes(
+      "不快",
+      "ふかい",
+      "不快 — неприятный, вызывающий дискомфорт. В 不快なにおいがした это неприятный запах; слово выражает реакцию человека, не устанавливая, опасен ли запах.",
+      "不快 means unpleasant or discomforting. 不快なにおいがした describes a smell as unpleasant; it does not by itself establish that the smell was dangerous.",
+      "В 不快（ふかい） ふ передаёт отрицательное 不, а かい — 快. Глубокий 深い тоже читается ふかい, но его кандзи и употребление другие.",
+      "不快 combines ふ for the negative 不 and かい for 快. 深い, meaning deep, has the same kana spelling ふかい, but different characters and usage.",
+    ),
+    wordNotes(
+      "時々",
+      "ときどき",
+      "時々 — иногда, время от времени. 休みの日は時々パンを焼く означает, что хлеб пекут в некоторые выходные, не обязательно по расписанию или каждый раз.",
+      "時々 is sometimes or from time to time. 休みの日は時々パンを焼く says bread is baked on some days off, not necessarily every time or on a schedule.",
+      "В 時々 первый 時 читается とき, а знак повторения 々 передаёт здесь どき: т становится звонким. Поэтому всё слово пишется каной ときどき, не ときとき.",
+      "In ときどき, the first 時 is とき. The repetition mark 々 calls for the same element again, but it voices to どき in this word.",
+    ),
+    wordNotes(
+      "堂々",
+      "どうどう",
+      "堂々 описывает уверенное и открытое поведение. 彼女は大勢の前で堂々と話した значит, что она выступала перед многими людьми уверенно, не обязательно громко.",
+      "堂々 describes an assured, unembarrassed manner. 彼女は大勢の前で堂々と話した says she spoke confidently in front of many people, not necessarily loudly.",
+      "В 堂々 читаются две одинаковые группы どう: どうどう. В 堂々と話す частица と начинается после обеих и в чтение самой карточки не входит.",
+      "堂々 repeats どう, giving どうどう. In 堂々と話す, the particle と comes after both parts; it is not part of the word shown on the card.",
+    ),
+    wordNotes(
+      "甘える",
+      "あまえる",
+      "В お言葉に甘える говорящий с благодарностью пользуется чьей-то любезностью. В другом контексте 甘える может описывать ребёнка, который ищет заботы или ведёт себя избалованно.",
+      "In お言葉に甘える, the speaker gratefully takes someone up on a kind offer. In another context, 甘える can describe a child seeking attention or acting spoiled.",
+      "В 甘える（あまえる） кандзи передаёт あま, затем идут える. Начало совпадает с 甘い（あまい, сладкий）, но окончания и употребление слов различны.",
+      "In あまえる, 甘 writes あま and the visible kana add える. Compare the same beginning in 甘い（あまい, sweet）; the endings and uses are different.",
+    ),
+    wordNotes(
+      "免許証",
+      "めんきょしょう",
+      "免許証 — официальное удостоверение, подтверждающее право заниматься чем-либо. При аренде машины в примере предъявляют водительское удостоверение; документ не равен самому разрешению 免許.",
+      "免許証 is the document that proves someone holds a license. The car rental example refers to a driver's license card, whereas 免許 can name the permission itself.",
+      "Прочитай 免許（めんきょ） и прибавь 証（しょう）: めんきょしょう. Маленькая ょ есть в обеих частях, но う добавляется только после しょ.",
+      "Read 免許（めんきょ）, then add しょう for 証: めんきょしょう. Both parts have small ょ, but only しょう has the following う.",
+    ),
+    wordNotes(
+      "堅固",
+      "けんご",
+      "堅固 — прочный, крепко устроенный. この橋は見た目より堅固だ означает, что мост прочнее, чем кажется на вид; о его размере это ничего не говорит.",
+      "堅固 means solid or sturdy. この橋は見た目より堅固だ says the bridge is sturdier than it looks, regardless of how big it is.",
+      "В 堅固（けんご） сначала звучит けん, затем короткое звонкое ご. Последний знак 固 встречается в 固体（こたい, твёрдое тело） с незвонким こ.",
+      "In けんご, 堅 supplies けん and 固 ends the word with short voiced ご. Compare 固体（こたい, a solid）, where the same character begins with unvoiced こ.",
+    ),
+  ],
+} as const;

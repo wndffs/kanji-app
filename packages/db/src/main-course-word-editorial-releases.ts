@@ -1,9 +1,15 @@
 import { EARLY_WORD_EDITORIAL_RELEASES } from "./main-course-early-word-editorial";
 import { MAIN_COURSE_LEVEL_EIGHT_WORD_EDITORIAL } from "./main-course-level-eight-word-editorial";
+import { MAIN_COURSE_LEVEL_ELEVEN_WORD_EDITORIAL } from "./main-course-level-eleven-word-editorial";
+import { MAIN_COURSE_LEVEL_FOURTEEN_WORD_EDITORIAL } from "./main-course-level-fourteen-word-editorial";
 import { MAIN_COURSE_LEVEL_NINE_WORD_EDITORIAL } from "./main-course-level-nine-word-editorial";
 import { MAIN_COURSE_LEVEL_SEVEN_WORD_EDITORIAL } from "./main-course-level-seven-word-editorial";
 import { MAIN_COURSE_LEVEL_SIX_WORD_EDITORIAL } from "./main-course-level-six-word-editorial";
+import { MAIN_COURSE_LEVEL_TEN_WORD_EDITORIAL } from "./main-course-level-ten-word-editorial";
+import { MAIN_COURSE_LEVEL_THIRTEEN_WORD_EDITORIAL } from "./main-course-level-thirteen-word-editorial";
+import { MAIN_COURSE_LEVEL_TWELVE_WORD_EDITORIAL } from "./main-course-level-twelve-word-editorial";
 import type { MainCourseWordEditorialEntry } from "./main-course-word-editorial-entry";
+import { MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP } from "./main-course-word-meaning-guard-editorial";
 
 type WordEditorialContent = {
   readonly version: string;
@@ -45,6 +51,23 @@ export const NEXT_WORD_EDITORIAL_RELEASES = {
   ),
 } as const;
 
+const vocabularyLevelsTenToFourteen = [
+  MAIN_COURSE_LEVEL_TEN_WORD_EDITORIAL,
+  MAIN_COURSE_LEVEL_ELEVEN_WORD_EDITORIAL,
+  MAIN_COURSE_LEVEL_TWELVE_WORD_EDITORIAL,
+  MAIN_COURSE_LEVEL_THIRTEEN_WORD_EDITORIAL,
+  MAIN_COURSE_LEVEL_FOURTEEN_WORD_EDITORIAL,
+];
+
+export const WORD_EDITORIAL_LEVELS_TEN_TO_FOURTEEN = release(
+  "main-course-word-editorial-releases",
+  {
+    version: "words-levels-ten-fourteen-editorial-01",
+    sourceSnapshotVersion: "2026-10-31",
+    entries: vocabularyLevelsTenToFourteen.flatMap(({ entries }) => entries),
+  },
+);
+
 export const WORD_EDITORIAL_RELEASES = {
   "words-level-three-four": release(
     "main-course-early-word-editorial",
@@ -59,6 +82,11 @@ export const WORD_EDITORIAL_RELEASES = {
     EARLY_WORD_EDITORIAL_RELEASES["words-level-five-second"],
   ),
   ...NEXT_WORD_EDITORIAL_RELEASES,
+  "words-levels-ten-fourteen": WORD_EDITORIAL_LEVELS_TEN_TO_FOURTEEN,
+  "words-level-six-ten-meaning-guard": release(
+    "main-course-word-meaning-guard-editorial",
+    MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP,
+  ),
 } as const;
 
 export type WordEditorialBatch = keyof typeof WORD_EDITORIAL_RELEASES;
