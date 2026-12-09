@@ -171,12 +171,12 @@ A direct production API check on Render revision `44c1d2f` enrolled one
 disposable account in the full main course. It made five sequential dashboard
 requests over one network path, after the API was already responding.
 
-| Measurement | Minimum | Median | Maximum |
-| ----------- | ------: | -----: | ------: |
-| Dashboard round trip | 7,910 ms | 8,390 ms | 10,032 ms |
-| Dashboard primary work | 7,320 ms | 7,904 ms | 9,439 ms |
-| Dashboard hydration | 194 ms | 270 ms | 393 ms |
-| Authentication | 7 ms | 10 ms | 13 ms |
+| Measurement            |  Minimum |   Median |   Maximum |
+| ---------------------- | -------: | -------: | --------: |
+| Dashboard round trip   | 7,910 ms | 8,390 ms | 10,032 ms |
+| Dashboard primary work | 7,320 ms | 7,904 ms |  9,439 ms |
+| Dashboard hydration    |   194 ms |   270 ms |    393 ms |
+| Authentication         |     7 ms |    10 ms |     13 ms |
 
 The JSON response was 6,311 bytes in each sample. API `/health` took 124–279 ms.
 An initial `/ready` was 1,970 ms; its immediate repeat was 153 ms, but the
@@ -200,3 +200,35 @@ release. Pay for always-on API compute only if idle cold starts remain a
 problem after measuring the optimized route. Consider paid Postgres only if
 later observations isolate database wake-up, saturation or quota as a separate
 bottleneck.
+
+## Full-Course Dashboard After Optimization: 2026-12-10
+
+The same direct Render check used the full published course and disposable
+profiles. It measured each API revision separately. The API was already
+answering health checks, so "first" and "after expiry" measure the application
+catalog path, not Render startup or Neon wake-up.
+
+| API revision                        | First dashboard | Four immediate repeats | After catalog expiry | Next repeat |
+| ----------------------------------- | --------------: | ---------------------: | -------------------: | ----------: |
+| `44c1d2f` (baseline)                |       10,032 ms |         7,910-8,999 ms |          not sampled | not sampled |
+| `7fd8057` (public catalog cache)    |        8,443 ms |           300-1,003 ms |             7,636 ms |    1,296 ms |
+| `cf62f04` (compact PostgreSQL read) |        3,376 ms |           328-1,074 ms |             2,381 ms |      397 ms |
+
+The expiry run waited 124 seconds without further dashboard reads. Each
+revision returned 6,311 bytes per dashboard response and stable counts for
+the test profile. The latest run also returned lesson queues in 175-362 ms,
+empty review queues in 77-87 ms, and the sampled hiragana endpoints in
+76-84 ms. These are small, sequential samples, not p95, populated backlog
+or browser rendering timings.
+
+The database read now aggregates card IDs and prerequisites separately for
+published slots, avoids transferring full Prisma relations, and keeps the
+same course order and lesson audio checks. CI covered it on isolated
+[PostgreSQL 18](https://github.com/wndffs/kanji-app/actions/runs/48407852617).
+Both hosted health endpoints reported `cf62f04` before the latest sample.
+
+For triage, a long initial `/health` suggests Render/network startup; compare it
+with `/ready` (which can cache its short database check) and authenticated
+`/dashboard` timings. [Neon Scale to Zero](https://neon.com/docs/introduction/scale-to-zero)
+can suspend the database after five minutes, independently of Render's idle
+policy. Do not infer either wake-up from the seven-second UI warning alone.
