@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       pilot:
-        description: Published finite pilot to audit
+        description: Published course to audit
         required: true
-        default: v1
+        default: main
         type: choice
         options:
+          - main
           - v1
           - v2
           - v3
@@ -44,12 +45,13 @@ jobs:
         env:
           STAGING_WEB_URL: https://kanji-app-rho.vercel.app
           STAGING_API_URL: https://kanji-srs-api.onrender.com
-          PILOT_VERSION: ${{ inputs.pilot }}
+          COURSE_RELEASE: ${{ inputs.pilot }}
           EXPECTED_WEB_REVISION_INPUT: ${{ inputs.expected_web_revision }}
           EXPECTED_API_REVISION_INPUT: ${{ inputs.expected_api_revision }}
           STAGING_SMOKE_REPORT_PATH: ${{ runner.temp }}/remote-study-smoke.json
         run: |
-          case "$PILOT_VERSION" in
+          case "$COURSE_RELEASE" in
+            main) export STAGING_SMOKE_COURSE_SLUG=japanese-ru-n2 ;;
             v1) export STAGING_SMOKE_COURSE_SLUG=japanese-foundation-pilot-v1 ;;
             v2) export STAGING_SMOKE_COURSE_SLUG=japanese-foundation-pilot-v2 ;;
             v3) export STAGING_SMOKE_COURSE_SLUG=japanese-foundation-pilot-v3 ;;
@@ -57,7 +59,7 @@ jobs:
             v5) export STAGING_SMOKE_COURSE_SLUG=japanese-foundation-pilot-v5 ;;
             v6) export STAGING_SMOKE_COURSE_SLUG=japanese-foundation-pilot-v6 ;;
             v7) export STAGING_SMOKE_COURSE_SLUG=japanese-foundation-pilot-v7 ;;
-            *) echo "Unsupported pilot version."; exit 1 ;;
+            *) echo "Unsupported course release."; exit 1 ;;
           esac
           if [ -n "$EXPECTED_WEB_REVISION_INPUT" ]; then
             export STAGING_EXPECTED_WEB_REVISION="$EXPECTED_WEB_REVISION_INPUT"

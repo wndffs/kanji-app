@@ -962,8 +962,10 @@ describe("remote smoke safety", () => {
     expect(workflow).toContain("v4) export STAGING_SMOKE_COURSE_SLUG=japanese-foundation-pilot-v4");
     expect(workflow).toContain("v5) export STAGING_SMOKE_COURSE_SLUG=japanese-foundation-pilot-v5");
     expect(workflow).toContain("v6) export STAGING_SMOKE_COURSE_SLUG=japanese-foundation-pilot-v6");
-    expect(workflow).toContain("default: v1");
-    expect(workflow).toContain("Unsupported pilot version.");
+    expect(workflow).toContain("v7) export STAGING_SMOKE_COURSE_SLUG=japanese-foundation-pilot-v7");
+    expect(workflow).toContain("main) export STAGING_SMOKE_COURSE_SLUG=japanese-ru-n2");
+    expect(workflow).toContain("default: main");
+    expect(workflow).toContain("Unsupported course release.");
     expect(workflow).toContain("steps.audit.outputs.report_ready == 'true'");
     expect(workflow).toContain("path: ${{ runner.temp }}/remote-study-smoke.json");
   });
