@@ -355,3 +355,35 @@ twelve-day meanings on the twenty-day card. The local matrix checks all 36
 early number, count and date words against the other registered meanings of
 the same kind. The guards are exact normalized labels, not a broader rule
 that rejects every additional typo of an incorrect date.
+
+## Vocabulary Levels 6 Through 20
+
+| Selection       | Words | RU/EN hint rows | Publication                                                                    |
+| --------------- | ----: | --------------: | ------------------------------------------------------------------------------ |
+| Level 6, first  |    30 |             120 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48349143028) |
+| Level 6, second |    33 |             132 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48349631059) |
+| Level 7         |    26 |             104 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48350366119) |
+| Level 8         |    46 |             184 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48351009672) |
+| Level 9         |     8 |              32 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48352048529) |
+| Levels 10–14    |   142 |             568 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48352704328) |
+| Levels 15–18    |   185 |             740 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48358609285) |
+| Levels 19–20    |   225 |             900 | [GitHub Actions](https://github.com/wndffs/kanji-app/actions/runs/48362223552) |
+
+Across levels 3–20, the public API confirmed **812 vocabulary items and
+3,248 language-specific hint rows**. This is coverage by the newer authored
+notes, not the total course size. The releases preserve word identity,
+placement, learner progress, and scheduling. Word identity and the primary
+review reading are checked in batches so servers do not need a round trip
+for every card.
+
+Separate review releases added [14 precise meaning blocks](https://github.com/wndffs/kanji-app/actions/runs/48353117073),
+[33 exact-only bilingual synonyms](https://github.com/wndffs/kanji-app/actions/runs/48357664546)
+and [20 reading variants for 19 words](https://github.com/wndffs/kanji-app/actions/runs/48363190072).
+The public item API confirmed all new synonyms and reading variants; the
+protected database job verified the exact policy and unchanged primary readings.
+The [compatible schema migration](https://github.com/wndffs/kanji-app/actions/runs/48354314700)
+ran before switching the API to exact-only synonyms. These new synonyms do
+not become fuzzy candidates. Curated phrases with punctuation are now
+graded as whole labels; a fragment of a stored translation does not become
+a synonym merely because it was separated by a comma. The learner can
+still enter multiple alternatives, and existing blocks take priority.

@@ -120,7 +120,8 @@ jobs:
             packages/db/test/main-course-early-word-editorial.test.ts \
             packages/db/test/main-course-word-meaning-guard-editorial.test.ts \
             packages/db/test/published-exact-meaning-aliases.test.ts \
-            packages/db/test/published-word-reading-aliases.test.ts --maxWorkers=1
+            packages/db/test/published-word-reading-aliases.test.ts \
+            packages/db/test/published-word-example-corrections.test.ts --maxWorkers=1
 
       - name: Verify staging database secret
         env:
@@ -163,8 +164,8 @@ jobs:
           npm exec -- tsx packages/db/prisma/apply-starter-lesson-editorial.ts plan "$EDITORIAL_BATCH"
           npm exec -- tsx packages/db/prisma/apply-starter-lesson-editorial.ts apply "$EDITORIAL_BATCH"
 
-      - name: Verify the stored answer changes without writing
-        if: contains(steps.editorial.outputs.batch, 'meaning-guard') || contains(steps.editorial.outputs.batch, 'exact-meanings') || contains(steps.editorial.outputs.batch, 'reading-aliases')
+      - name: Verify the stored corrections without writing
+        if: contains(steps.editorial.outputs.batch, 'meaning-guard') || contains(steps.editorial.outputs.batch, 'exact-meanings') || contains(steps.editorial.outputs.batch, 'reading-aliases') || contains(steps.editorial.outputs.batch, 'example-corrections')
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
           NODE_ENV: production
@@ -174,6 +175,7 @@ jobs:
             *meaning-guard*) field=newMeaningBlocks ;;
             *exact-meanings*) field=newExactMeaningAliases ;;
             *reading-aliases*) field=newReadingAliases ;;
+            *example-corrections*) field=newExampleCorrections ;;
             *) exit 1 ;;
           esac
           verification="$(npm exec -- tsx packages/db/prisma/apply-starter-lesson-editorial.ts plan "$EDITORIAL_BATCH")"

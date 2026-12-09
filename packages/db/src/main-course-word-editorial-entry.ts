@@ -36,6 +36,11 @@ export function registeredMainWordEditorialSlots(entries: readonly MainCourseWor
       readingAliases ? [[itemKey, readingAliases.jmdictEntryId] as const] : [],
     ),
   );
+  const exampleCorrections = new Map(
+    entries.flatMap(({ itemKey, wordExampleCorrection }) =>
+      wordExampleCorrection ? [[itemKey, wordExampleCorrection] as const] : [],
+    ),
+  );
   if (
     keys.size !== entries.length ||
     entries.some(({ itemKey, expression, reading }) => itemKey !== wordKey(expression, reading))
@@ -50,6 +55,20 @@ export function registeredMainWordEditorialSlots(entries: readonly MainCourseWor
       const source = readingSources.get(key);
       if (source !== undefined && word.jmdictEntryId !== source) {
         throw new Error(`Word editorial reading source changed: ${key}.`);
+      }
+      const correction = exampleCorrections.get(key);
+      if (
+        correction &&
+        (correction.beforeSourceId !==
+          `${batch.id}:example:${word.jmdictEntryId}:${expression}:${reading}` ||
+          Object.keys(word.example).some((field) => {
+            const name = field as keyof typeof word.example;
+            return word.example[name] !== correction.before[name];
+          }))
+      ) {
+        throw new Error(
+          `Word editorial example no longer matches the registered original: ${key}.`,
+        );
       }
       return [
         [

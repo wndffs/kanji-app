@@ -1,6 +1,7 @@
 import type { MeaningLocale } from "@kanji-srs/japanese";
 
 import type { SeedHintType } from "./course-seed";
+import type { MainCourseWordContent } from "./main-course-word-content";
 
 type BilingualText = { readonly ru: string; readonly en: string };
 
@@ -21,6 +22,12 @@ export type EditorialReadingAliases = {
   readonly alternatives: readonly string[];
 };
 
+export type EditorialWordExampleCorrection = {
+  readonly beforeSourceId: string;
+  readonly before: MainCourseWordContent["example"];
+  readonly after: MainCourseWordContent["example"];
+};
+
 export type CourseEditorialEntry = {
   readonly itemKey: string;
   readonly hints: Partial<Record<SeedHintType, BilingualText>>;
@@ -28,6 +35,7 @@ export type CourseEditorialEntry = {
   readonly meaningBlocks?: readonly EditorialMeaningBlock[];
   readonly exactMeaningAliases?: readonly EditorialMeaningAlias[];
   readonly readingAliases?: EditorialReadingAliases;
+  readonly wordExampleCorrection?: EditorialWordExampleCorrection;
 };
 
 export const STARTER_LESSON_EDITORIAL: {

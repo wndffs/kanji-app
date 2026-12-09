@@ -80,6 +80,10 @@ import { FOUNDATION_COMPLETION_EDITORIAL } from "./foundation-level-two-editoria
 import { buildMainCourseContentBatches, type MainCourseKanjiContent } from "./main-course-content";
 import type { MainCourseEditorialEntry } from "./main-course-editorial-entry";
 import { planPublishedExactMeaningAliases } from "./published-exact-meaning-aliases";
+import {
+  applyPublishedWordExampleCorrections,
+  planPublishedWordExampleCorrections,
+} from "./published-word-example-corrections";
 import { planPublishedWordReadingAliases } from "./published-word-reading-aliases";
 import {
   assertPublishedWordEditorialBindings,
@@ -1204,6 +1208,32 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
         ];
       });
       const readingAliasRows = await planPublishedWordReadingAliases(db, readingAliasTargets);
+      const exampleTargets = resolved.flatMap(({ item, entry }) => {
+        if (entry.wordExampleCorrection === undefined) return [];
+        const target = expectedSlots.get(entry.itemKey)?.target;
+        if (item.targetType !== "WORD" || target?.kind !== "WORD") {
+          throw new Error(`Invalid editorial word example target: ${entry.itemKey}.`);
+        }
+        return [
+          {
+            itemKey: entry.itemKey,
+            wordId: item.targetId,
+            expression: target.expression,
+            reading: target.reading,
+            correction: entry.wordExampleCorrection,
+          },
+        ];
+      });
+      const exampleSource = {
+        dataSourceId: source.id,
+        licenseId: source.license.id,
+        revision: content.version,
+      };
+      const exampleRows = await planPublishedWordExampleCorrections(
+        db,
+        exampleTargets,
+        exampleSource,
+      );
       const currentHints = await db.hint.findMany({
         where: { learningItemId: { in: resolved.map(({ item }) => item.id) } },
         select: {
@@ -1277,6 +1307,7 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
           ? {}
           : { newExactMeaningAliases: exactMeaningRows.length }),
         ...(readingAliasTargets.length === 0 ? {} : { newReadingAliases: readingAliasRows.length }),
+        ...(exampleTargets.length === 0 ? {} : { newExampleCorrections: exampleRows.length }),
         alreadyApplied: existing !== null,
       };
       if (existing !== null) {
@@ -1286,7 +1317,8 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
             meaningRows.length +
             blockRows.length +
             exactMeaningRows.length +
-            readingAliasRows.length !==
+            readingAliasRows.length +
+            exampleRows.length !==
             0
         ) {
           throw new Error("Course editorial receipt no longer matches the stored content.");
@@ -1319,6 +1351,7 @@ function applyEditorial(prisma: PrismaClient, mode: "plan" | "apply", release: E
           rawJson: { ...entry, sourceSnapshotVersion: content.sourceSnapshotVersion },
         })),
       });
+      await applyPublishedWordExampleCorrections(db, exampleRows, exampleSource, run.id);
       return summary;
     },
     { isolationLevel: "Serializable", maxWait: 5_000, timeout: 60_000 },

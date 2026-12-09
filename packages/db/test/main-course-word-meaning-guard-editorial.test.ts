@@ -11,6 +11,7 @@ import { registeredMainWordEditorialSlots } from "../src/main-course-word-editor
 import {
   MAIN_COURSE_WORD_MEANING_GUARD_EDITORIAL,
   MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP,
+  MAIN_COURSE_WORD_MEANING_GUARD_THIRD,
 } from "../src/main-course-word-meaning-guard-editorial";
 
 function answers(word: MainCourseWordContent) {
@@ -25,6 +26,9 @@ describe("reviewed vocabulary meaning guards", () => {
   const followupWords = batches
     .filter(({ levelNumber }) => levelNumber >= 6 && levelNumber <= 10)
     .flatMap(({ words }) => words);
+  const thirdWords = batches
+    .filter(({ levelNumber }) => levelNumber >= 9 && levelNumber <= 20)
+    .flatMap(({ words }) => words);
 
   it.each([
     {
@@ -38,6 +42,12 @@ describe("reviewed vocabulary meaning guards", () => {
       materialCount: 12,
       blockCount: 14,
       ...MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP,
+    },
+    {
+      words: thirdWords,
+      materialCount: 16,
+      blockCount: 23,
+      ...MAIN_COURSE_WORD_MEANING_GUARD_THIRD,
     },
   ])(
     "$version blocks only reproduced semantic errors",

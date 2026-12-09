@@ -118,3 +118,68 @@ export const MAIN_COURSE_WORD_MEANING_GUARD_FOLLOWUP = {
     guard("高音", "こうおん", ru("высокая норма", "A high standard does not denote a high note.")),
   ],
 } as const;
+
+export const MAIN_COURSE_WORD_MEANING_GUARD_THIRD = {
+  version: "main-course-word-meaning-guard-editorial-03",
+  sourceSnapshotVersion: "2026-10-31",
+  entries: [
+    guard("高音", "こうおん", ru("высокий стук", "A knock is not the taught high note.")),
+    guard(
+      "腰かける",
+      "こしかける",
+      ru("пересаживаться", "Changing seats or transport is not sitting down."),
+      ru("просачиваться", "Seeping through is not sitting down."),
+    ),
+    guard(
+      "開く",
+      "あく",
+      ru("отказываться", "Refusing is not opening."),
+      ru("отрываться", "Becoming detached is not opening."),
+      ru("откалываться", "Breaking off is not opening."),
+    ),
+    guard("変化", "へんか", ru("измерение", "Measuring something is not a change.")),
+    guard(
+      "再開",
+      "さいかい",
+      ru("повторное закрытие", "Closing again is the opposite of reopening."),
+    ),
+    guard("業", "ぎょう", ru("процессия", "A procession is not a profession.")),
+    guard(
+      "化ける",
+      "ばける",
+      ru(
+        "превращать",
+        "The studied verb is intransitive: to transform oneself or turn into something.",
+      ),
+      ru("отворачиваться", "Turning away is not turning into something."),
+    ),
+    guard("曲げる", "まげる", en("to mend something", "Repairing something is not bending it.")),
+    guard("日々", "ひび", en("every way", "A manner of doing something is not a frequency.")),
+    guard(
+      "追う",
+      "おう",
+      ru("преследователь", "This verb means pursuing, not the person who pursues."),
+    ),
+    guard("寝顔", "ねがお", en("sleeping place", "A place to sleep is not the face of a sleeper.")),
+    guard("寝床", "ねどこ", en("sleeping face", "A face is not a place to sleep.")),
+    guard(
+      "陸橋",
+      "りっきょう",
+      ru("наземный переход", "This crossing goes over a road or railway."),
+    ),
+    guard(
+      "割る",
+      "わる",
+      ru("раскалываться", "The taught action is transitive, unlike 割れる."),
+      ru("раскаливать", "Heating something is not splitting it."),
+    ),
+    guard("孤独", "こどく", en("loveliness", "Attractiveness is not loneliness.")),
+    guard(
+      "割",
+      "わり",
+      ru("девятая доля", "This unit counts tenths, not ninths."),
+      ru("девятая часть", "This unit is one tenth."),
+      en("two percent unit", "One 割 is ten percent, not two percent."),
+    ),
+  ],
+} as const;
